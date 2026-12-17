@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**All 12 controller inputs and synthetic save recovery passed across two emulators.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Offline rehearsal passed for both starter games in both emulators.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -82,6 +82,10 @@ The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check
 ## Mock transfer restart
 
 [Restart exercises](docs/mister-mock.md#process-restart-exercise) passed with a disposable mock journal and target. The reviewed Reef Run ROM produced the expected read-back in four scenarios. Dusk Drop’s last passing ROM also matched after a lost acknowledgment with one simulated write. Transfer remained uncertain. No target was discovered, no real save was read and no hardware was exercised. [Decision](docs/decisions/0011-simulated-restart.md)
+
+## Offline rehearsal
+
+`python3 tools/bench.py --both` ran the [full input routes](docs/rehearsal.md) for both starters. The repeat bsnes runs matched all selected frames. Snes9x differed at seven Reef and nine Orbit checkpoints. Both victory PNGs matched in both cores. Eight Reef assertions and six Orbit assertions passed per core. All eight independent mock transfer scenarios produced their expected outcomes. Each report includes 32 local captures. [Decision](docs/decisions/0014-rehearsal.md)
 
 ## Framework measurements
 

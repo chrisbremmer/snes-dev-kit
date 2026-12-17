@@ -65,7 +65,7 @@ def _validate(root, info, record):
     build = trace["build"]
     script = read_file(evidence / "script.json", 65536)
     steps = replay.parse_script(script)
-    if (build["inspection"] != inspection or trace["passed"] is not True
+    if (trace["core"] != "bsnes" or build["inspection"] != inspection or trace["passed"] is not True
             or build["project_id"] != info["id"] or build["sha256"] != sha
             or trace["rom_sha256"] != sha or read_file(evidence / "game.sfc", 32768) != data
             or digest(script) != trace["script_sha256"]
@@ -83,6 +83,7 @@ def _validate(root, info, record):
         raise ValueError("Missing or failed frame assertions")
     return {"sha256": sha, "artifact": str(rom), "evidence": str(evidence),
             "assertions": len(checks), "sources": build["sources"],
+            "trace_sha256": record["trace_sha256"],
             "script_sha256": trace["script_sha256"], "title": inspection["title"]}
 
 

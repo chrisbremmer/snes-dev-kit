@@ -1,0 +1,18 @@
+{"schema":1,"steps":[
+  {"label":"title","frames":100},
+  {"label":"start","frames":3,"buttons":["start"],"different_from":"title"},
+  {"label":"idle","frames":20},
+  {"label":"right","frames":20,"buttons":["right"],"different_from":"idle"},
+  {"label":"stop","frames":10},
+  {"label":"pause","frames":3,"buttons":["start"],"different_from":"stop"},
+  {"label":"blocked","frames":15,"buttons":["right"],"same_as":"pause"},
+  {"label":"resume","frames":3,"buttons":["start"],"different_from":"pause"},
+  {"label":"first","frames":60,"buttons":["right"]},
+  {"label":"second","frames":32,"buttons":["up","left"]},
+  {"label":"turn","frames":32,"buttons":["down","left"]},
+  {"label":"third","frames":24,"buttons":["down"]},
+  {"label":"win","frames":30,"png_sha256":"edcce9ad3109ffdb8464e5307a107e4aae17716fd84d9cdd463e51f9dce8a827"},
+  {"label":"won","frames":15,"buttons":["right"],"same_as":"win"},
+  {"label":"select","frames":3,"buttons":["select"]},
+  {"label":"reset","frames":10,"different_from":"win"}
+]}

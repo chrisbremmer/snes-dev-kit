@@ -259,6 +259,9 @@ def main():
     diag.add_argument("--play", action="store_true", help="also check preview dependencies")
     commands.add_parser("status", help="show project and last tested build").add_argument("directory", type=Path)
     commands.add_parser("reopen", help="play the last passing ROM without rebuilding").add_argument("directory", type=Path)
+    rehearsal = commands.add_parser("rehearse", help="replay the last pass and simulate SD recovery")
+    rehearsal.add_argument("directory", type=Path)
+    rehearsal.add_argument("--both", action="store_true", help="also run personal noncommercial Snes9x")
     projects = commands.add_parser("projects", help="list or inspect explicitly selected games")
     projects.add_argument("directories", nargs="+")
     projects.add_argument("--id", help="inspect one listed project ID")
@@ -298,6 +301,12 @@ def main():
                 result = catalog.list_projects() if args.id is None else catalog.inspect_project(args.id)
             except (OSError, ValueError, RuntimeError) as exc:
                 raise ValueError("Check project folders, IDs and local evidence") from exc
+        elif args.command == "rehearse":
+            if __package__:
+                from .rehearsal import rehearse
+            else:
+                from rehearsal import rehearse
+            result = rehearse(args.directory, args.both)
         elif args.command == "status":
             result = status(args.directory)
         elif args.command == "reopen":

@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Added full reference playthroughs, private HTML reports and `sdk.py rehearse` for a selected passing game.
+
 - Verified linked graphics and sound budgets, compared C gameplay physics and PCM in two emulators and recorded dependency review findings.
 
 - Isolated preview emulation in a disposable worker with startup, frame and session limits.

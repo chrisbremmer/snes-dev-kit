@@ -27,3 +27,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0012 · Verify cartridge save recovery in isolation](0012-save-counter.md)
 
 [0013 · Recover a backup by its original operation](0013-backup-identity.md)
+
+[0014 · Rehearse from a passing project selection](0014-rehearsal.md)

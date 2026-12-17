@@ -19,6 +19,7 @@ Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 
 | Play and test | Both games passed scripted input, screen and audio checks on bsnes-mercury Accuracy and Snes9x. The preview and replay support [all 12 SNES inputs](docs/gamepad.md). Browser gamepad tests use simulated controllers. |
 | Codex and MCP | A repository skill guides local authoring. The read-only MCP bridge lists explicitly selected projects and checks their last passing builds. A [local plugin prototype](plugin/README.md) passed a temporary Codex CLI install. Desktop activation remains untested. |
 | Save recovery | [Save Counter](experiments/save-counter/README.md) exchanges synthetic 2 KiB saves between emulators and recovers an earlier revision after corruption. [Restart tests](experiments/save-counter/README.md#losing-both-processes) recover the exact backup after both processes exit, even when other saves have identical bytes. [Live inventory](experiments/save-counter/README.md#inventory-during-a-write) keeps pending writes unconfirmed. Personal saves remain outside the workflow. |
+| [Offline rehearsal](docs/rehearsal.md) | Run `python3 tools/bench.py` after setup for both games, local screenshot reports and simulated transfer failures. |
 | Hardware | MiSTer transfer tests use [simulated storage](docs/mister-mock.md#process-restart-exercise) and exercise recovery after worker crashes. Physical deployment, cartridge boot and save persistence remain unverified. |
 
 **Framework experiment** · [Orbit Drop physics in C](experiments/orbit-c/loop.md) matched the assembly version’s video over 1,098 steps in each emulator. The guarded build used 69 more bytes and produced different audio samples. [Assembly remains the default](docs/decisions/0005-c-movement.md). The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
@@ -74,6 +75,7 @@ Change movement or scoring in `game.s`, draw sprites in `art.py` or edit the mel
 |---|---|
 | Build and preview without the controller test | `python3 tools/sdk.py play ../my-game` |
 | Run the test without opening a preview | `python3 tools/sdk.py test ../my-game` |
+| Replay the last pass and create an [offline report](docs/rehearsal.md) | `python3 tools/sdk.py rehearse ../my-game` |
 | Build a ROM and see the remaining space | `python3 tools/sdk.py build ../my-game` |
 
 Adapt the [controller test](docs/replay.md) when gameplay changes. Failed assertions retain the screenshot and input trace for debugging. See the [SDK guide](docs/sdk.md) for older projects and custom scripts.

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import re
@@ -112,7 +113,7 @@ def capture(machine, steps, folder, trace):
             raise ValueError(f"Frame assertion failed at {row['label']}")
 
 
-def replay(path, script, *, expected_sha256=None, require_checks=False, build_report=None):
+def replay(path, script, *, expected_sha256=None, require_checks=False, build_report=None, core_name="bsnes"):
     data = read_file(script, MAX_SCRIPT)
     steps = parse_script(data)
     if require_checks and not any(step.keys() & CHECKS for step in steps):
@@ -123,12 +124,12 @@ def replay(path, script, *, expected_sha256=None, require_checks=False, build_re
         raise ValueError("ROM SHA-256 differs from expected build")
     if build_report is not None and build_report.get("sha256") != digest:
         raise ValueError("Build report does not match replay ROM")
-    core = ROOT / "toolchains" / cores["bsnes"]
+    core = ROOT / "toolchains" / cores[core_name]
     binaries = [core, ROOT / "build/core.dylib"]
     report = {
         "schema": 1, "command": sys.argv, "platform": platform.platform(),
         "python": platform.python_version(), "zlib": zlib.ZLIB_RUNTIME_VERSION,
-        "core": "bsnes", "core_revision": subprocess.check_output(
+        "core": core_name, "core_revision": subprocess.check_output(
             ["git", "-C", str(core.parent), "rev-parse", "HEAD"], text=True, timeout=5).strip(),
         "binary_sha256": {p.name: sha(p.read_bytes()) for p in binaries},
         "source_sha256": {name: sha((ROOT / "tools" / name).read_bytes())
@@ -145,7 +146,7 @@ def replay(path, script, *, expected_sha256=None, require_checks=False, build_re
     (folder / "script.json").write_bytes(data)
     (folder / "game.sfc").write_bytes(rom)
     try:
-        capture(Emulator("bsnes", rom), steps, folder, report["trace"])
+        capture(Emulator(core_name, rom), steps, folder, report["trace"])
         for row in report["trace"]:
             if sha(read_file(folder / row["file"], 256 * 1024)) != row["png_sha256"]:
                 raise ValueError("Archived frame differs from capture")
@@ -168,9 +169,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom", type=Path)
     parser.add_argument("script", type=Path)
+    parser.add_argument("--core", choices=cores, default="bsnes",
+                        help="Snes9x is for personal noncommercial use")
     args = parser.parse_args()
     try:
-        result = replay(args.rom, args.script)
+        result = replay(args.rom, args.script, core_name=args.core)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         result = {"ok": False, "error": str(error)}
     print(json.dumps({"schema": 1, **result}))
@@ -178,4 +181,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Some native cores print diagnostics to stdout. Keep CLI JSON separate.
+    with os.fdopen(os.dup(1), "w") as output:
+        os.dup2(2, 1)
+        sys.stdout = output
+        sys.exit(main())

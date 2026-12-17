@@ -1,0 +1,18 @@
+{"schema":1,"steps":[
+  {"label":"title","frames":100},
+  {"label":"start","frames":3,"buttons":["start"],"different_from":"title"},
+  {"label":"loss","frames":100,"different_from":"start"},
+  {"label":"select","frames":3,"buttons":["select"]},
+  {"label":"reset","frames":10,"different_from":"loss"},
+  {"label":"retry","frames":3,"buttons":["start"]},
+  {"label":"release","frames":3},
+  {"label":"pause","frames":3,"buttons":["start"]},
+  {"label":"blocked","frames":12,"buttons":["right"],"same_as":"pause"},
+  {"label":"resume","frames":3,"buttons":["start"],"different_from":"pause"},
+  {"label":"right","frames":32,"buttons":["right"]},
+  {"label":"first","frames":48},
+  {"label":"left","frames":64,"buttons":["left"]},
+  {"label":"second","frames":16},
+  {"label":"return","frames":48,"buttons":["right"]},
+  {"label":"win","frames":44,"png_sha256":"e55077eece24aeb256f2a10d9da4fed2805c08a5ef0c3e39917eafb65f18428e"}
+]}

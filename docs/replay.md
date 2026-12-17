@@ -2,6 +2,8 @@
 
 Use a JSON script to repeat inputs on a trusted, locally built 32 KiB starter. The runner launches bsnes-mercury Accuracy in a fresh process and saves the final frame of every step. It accepts the exact artifact from [SDK build](sdk.md), including edited projects.
 
+New SDK projects include `playtest.json`. Use `python3 tools/sdk.py test PROJECT` to build and run it, or `python3 tools/sdk.py play PROJECT --check` to preview only after it passes. Both require at least one assertion. The standalone runner below also allows capture-only scripts.
+
 From the repository root after setup and `tools/check.sh`, try the [pause test](../examples/pause.json).
 
 ```sh

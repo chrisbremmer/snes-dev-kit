@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Added SDK test and play commands. Generated projects include editable controller tests. Checked previews verify the exact bytes again before booting.
+
 - Added reusable JSON controller tests with screenshot comparisons and retained failure evidence.
 
 - Compared C and assembly movement in Orbit Drop across 492 host frames per core. Kept both starter builds unchanged.

@@ -5,27 +5,28 @@ Use Python 3.9+ from a trusted checkout with the [local toolchain](../README.md)
 ```sh
 python3 tools/sdk.py doctor
 python3 tools/sdk.py new build/swim
-python3 tools/sdk.py build build/swim
-python3 tools/sdk.py inspect build/swim/build/*.sfc
-python3 tools/reef.py test bsnes --rom build/swim/build/*.sfc
-python3 tools/preview.py build/swim/build/*.sfc
+python3 tools/sdk.py play build/swim --check
 ```
 
-The final two commands exercise the untouched example and start its local interactive preview. Stop the preview with Ctrl-C. For changed games, use the preview and [custom controller scripts](replay.md). The Reef Run regression fixtures assume original gameplay.
+Open the private `url` from the JSON response in a browser. Keep the entire play response private because the URL includes a live session token. Ctrl-C stops that preview. Each launch starts the game from boot. Rebuild and relaunch after edits.
 
-For Orbit Drop, select the second template explicitly.
+For Orbit Drop, select the second template explicitly. Use `test` for a noninteractive run or `play` for a quick build and preview.
 
 ```sh
 python3 tools/sdk.py new build/space --template orbit
-python3 tools/sdk.py build build/space
-python3 tools/preview.py build/space/build/*.sfc
+python3 tools/sdk.py test build/space
+python3 tools/sdk.py play build/space
 ```
 
-On the first build there is one ROM. After edits, use the exact path from the build response's `artifact` field in place of the glob. Edit the sprites and tilemaps in `art.py`, audio in `sound.inc` and game logic and header title in `game.s`. The header title is a 21-byte space-padded ASCII field separate from the onscreen title. Keep the 32 KiB layout and checksum placeholders in this starter. Use [the inspector](cartridge.md) for supported ROM layouts.
+For older projects without a test, use `python3 tools/sdk.py test PROJECT --script examples/pause.json` from the kit root. Both commands accept `--script PATH` relative to the invoking directory. Supplying a script always enables testing. To make it the default, save your adapted script as `playtest.json` in the project root.
+
+Edit the sprites and tilemaps in `art.py`, audio in `sound.inc` and game logic and header title in `game.s`. The header title is a 21-byte space-padded ASCII field separate from the onscreen title. Keep the 32 KiB layout and checksum placeholders in this starter. Use [the inspector](cartridge.md) for supported ROM layouts.
 
 - **doctor** checks the cc65 checkout revision, tracked changes and local tool version banners. It records binary SHA-256s for comparison. It checks only the assembly toolchain. A matching version banner cannot authenticate an executable.
-- **new** creates one fresh directory under an existing parent. Choose `--template reef` (default) or `--template orbit`. It copies six source files including editable copies of [runtime.inc](runtime.md) and [graphics.py](assets.md) and adds ignore rules. No remote, Git repository, license grant or dependency download is created.
+- **new** creates one fresh directory under an existing parent. Choose `--template reef` (default) or `--template orbit`. It copies six source files including editable copies of [runtime.inc](runtime.md) and [graphics.py](assets.md) and adds ignore rules and an editable copy of [the sample controller script](../examples/pause.json). No remote, Git repository, license grant or dependency download is created.
 - **build** snapshots all six sources, or four for legacy games with neither shared file (1 MiB maximum each), compiles in two separate temporary directories, compares the images and linker usage and validates the result. Publication uses a same-filesystem hard link to a completed file under `PROJECT/build/<sha256>.sfc`. Existing content must match exactly. Earlier files remain available under their original hashes. A successful build indicates structural validation only. Emulator regression and hardware acceptance are separate.
+- **test** builds the project and runs its [controller script](replay.md) in bsnes. It requires at least one visual assertion. The result includes the build report and a `replay` object. Look in `replay.evidence` for the archived ROM, script, screenshots and trace with build provenance. The script has its own digest and does not affect ROM bytes.
+- **play** builds and starts the local preview. With `--check` or `--script`, a child process builds and tests first with a 120-second timeout. The parent verifies the artifact hash again before passing the loaded bytes to a fresh emulator. A failed check prevents server startup. Without either option, play skips the replay. For an existing ROM without rebuilding, use `python3 tools/preview.py "ARTIFACT"`.
 - **inspect** reads one regular file and returns the structural report without executing project code.
 
 Each command emits a JSON object with `schema: 1` and `ok`. Runtime errors return exit 1 and an `error` string. Argument syntax errors use argparse's stderr and exit 2. Build JSON includes the artifact digest, source hashes, tool versions, system, architecture and inspection. Store it privately with the exact invocation if retaining build provenance.

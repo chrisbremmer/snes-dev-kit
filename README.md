@@ -62,26 +62,20 @@ From the kit root, choose a fresh sibling directory and either `reef` or `orbit`
 ```sh
 python3 tools/sdk.py doctor
 python3 tools/sdk.py new ../my-game --template reef
-python3 tools/sdk.py build ../my-game
+python3 tools/sdk.py play ../my-game --check
 ```
 
-Copy the exact `artifact` path from the build JSON into the preview command in place of `PATH_TO_ROM`.
+Open the private `url` in the terminal output. This single command builds twice, checks the results, runs the project's controller test and opens a local server for the exact ROM that passed. Keep the URL private. Press **Ctrl-C** to stop.
 
-```sh
-python3 tools/preview.py "PATH_TO_ROM"
-```
+Change movement or scoring in `game.s`, draw sprites in `art.py` or edit the melody in `sound.inc`. Run the same play command after editing. Each starter includes its own runtime, graphics encoder and editable [playtest.json](examples/pause.json).
 
-Change movement or scoring in `game.s`, draw sprites in `art.py` or edit the melody in `sound.inc`. Rebuild and preview the new artifact. Each starter includes editable copies of the runtime and graphics encoder. The bundled replays cover the original games. Changed rules need their own gameplay checks.
+| During development | Command |
+|---|---|
+| Build and preview without the controller test | `python3 tools/sdk.py play ../my-game` |
+| Run the test without opening a preview | `python3 tools/sdk.py test ../my-game` |
+| Build a ROM and see the remaining space | `python3 tools/sdk.py build ../my-game` |
 
-### Test an edited game
-
-Run a [scripted controller test](docs/replay.md) on the exact ROM you just built. The [sample script](examples/pause.json) works with both original starters. Adapt the inputs and expected frames when you change gameplay.
-
-```sh
-python3 tools/replay.py "PATH_TO_ROM" examples/pause.json
-```
-
-The runner saves screenshots, controller inputs and the ROM hash in a private run directory. If a check fails, open the last captured frame to see what happened.
+Adapt the [controller test](docs/replay.md) when gameplay changes. Failed assertions retain the screenshot and input trace for debugging. See the [SDK guide](docs/sdk.md) for older projects and custom scripts.
 
 ## Explore the repository
 

@@ -11,3 +11,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0004 · Self-contained starter snapshots](0004-starter-snapshots.md)
 
 [0005 · Keep C movement experimental](0005-c-movement.md)
+
+[0006 · Preview the tested ROM](0006-checked-preview.md)

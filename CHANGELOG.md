@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Checked live backup inventory against commit, rollback and concurrent request publication in temporary storage.
+
 - Added read-only inventory for simulated restarts where the caller lost its operation ID. Unmatched backups stay unverified.
 
 - Recovered synthetic SRAM by operation ID after both processes exited. Verified cross-core resume with identical competing backups and raced duplicate submissions.

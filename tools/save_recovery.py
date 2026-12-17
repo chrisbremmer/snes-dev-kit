@@ -7,7 +7,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import re
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -29,10 +29,13 @@ def record(folder, operation, rom, data):
     archive._validate_rom(rom)
     archive._validate_data(data)
     fields = f'v1:{operation}:{rom}:{sha256(data).hexdigest()}'.encode('ascii')
-    with intent_path(folder, operation).open('xb') as output:
+    destination = intent_path(folder, operation)
+    # Link only a complete request, without replacing an existing ID.
+    with NamedTemporaryFile(dir=folder, suffix='.pending') as output:
         output.write(fields + b':' + sha256(fields).hexdigest().encode('ascii'))
         output.flush()
         os.fsync(output.fileno())
+        os.link(output.name, destination)
 
 
 def _request(folder, operation):
@@ -56,25 +59,36 @@ def inspect(folder, operation):
                 receipt=asdict(receipt) if receipt else None)
 
 
+class InventoryBusy(RuntimeError):
+    """No stable request set was observed. Do not infer a missing backup."""
+
+
+def _intent_names(folder):
+    return frozenset(p.name[:-7] for p in folder.iterdir() if p.name.endswith('.intent'))
+
+
 def inventory(folder):
-    """Classify a quiescent private fixture. Never select or restore a save."""
+    """Observe one committed snapshot in an initialized append-only fixture."""
     if folder.is_symlink() or not folder.is_dir():
         raise ValueError('Expected private fixture directory')
-    intents = {}
-    for path in folder.iterdir():
-        if path.name.endswith('.intent'):
-            operation = path.name[:-7]
-            intents[operation] = _request(folder, operation)
-    with closing(archive._open(folder / 'archive.sqlite', 'ro')) as db:
-        db.execute('BEGIN')
-        result = {}
-        for operation, in db.execute('SELECT operation FROM operations'):
-            archive._validate_operation(operation)
-            result[operation] = 'orphan'
-        for operation, (rom, digest) in intents.items():
-            receipt = archive._lookup(db, rom, operation, digest)
-            result[operation] = 'verified' if receipt else 'unconfirmed'
-        return result
+    for _ in range(3):
+        names = _intent_names(folder)
+        intents = {operation: _request(folder, operation) for operation in names}
+        with closing(archive._open(folder / 'archive.sqlite', 'ro')) as db:
+            db.execute('BEGIN')
+            # BEGIN is deferred. Read before checking for new request files.
+            operations = db.execute('SELECT operation FROM operations').fetchall()
+            if names != _intent_names(folder):
+                continue
+            result = {}
+            for operation, in operations:
+                archive._validate_operation(operation)
+                result[operation] = 'orphan'
+            for operation, (rom, digest) in intents.items():
+                receipt = archive._lookup(db, rom, operation, digest)
+                result[operation] = 'verified' if receipt else 'unconfirmed'
+            return result
+    raise InventoryBusy('Backup requests kept changing during inspection')
 
 
 def _discover(folder, pipe):

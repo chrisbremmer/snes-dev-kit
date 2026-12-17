@@ -62,3 +62,11 @@ A separate reader receives only the temporary directory and its output channel a
 | `orphan` | An operation exists without a request file. Its payload is unverified. |
 
 The two competing writes deliberately omit request files. A missing database, damaged request or mismatched binding fails inspection. A request lost along with every corresponding database entry leaves nothing to discover. This test assumes an idle private directory and never scans a game library.
+
+### Inventory during a write
+
+Run `python3 -m unittest discover -s tests -p 'test_save_live*.py'`. The test starts from an initialized database on a trusted local filesystem. Writers flush a temporary request and publish the complete file with an exclusive hard link. Staging names are invisible to inventory. Published requests stay immutable.
+
+A reader scans request names, reads the committed operations in a SQLite transaction and scans names again. If the set changed, the reader discards that snapshot. Three unstable attempts raise `InventoryBusy`. A stable result describes the moment of the first database read. A later commit may change the next result. This avoids holding a separate lock across both stores at the cost of an extra scan. No reader retries a write.
+
+These limits matter for the test. Only append-only publishers cooperate. Removing or replacing requests during inspection, host power loss and physical media remain untested.

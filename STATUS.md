@@ -91,7 +91,9 @@ A separate [worker exit test](experiments/save-counter/README.md#interrupted-bac
 
 [Coordinator and writer exit](experiments/save-counter/README.md#losing-both-processes) now runs in both emulator directions. The dual-core review passed 127 tests. Three fresh readers agreed on each original operation across a later identical backup. Only the committed scenario supplied a receipt. Both cores resumed revision 2 while revision 3 was latest. Separate concurrent tests verified duplicate rejection and distinct operation identities. [Decision](docs/decisions/0013-backup-identity.md)
 
-[Directory-only recovery](experiments/save-counter/README.md#when-the-original-caller-has-lost-the-id) adds an independent reader that receives no operation ID. It classified the original request and both competing operations in each scenario without selecting a save. The expanded dual-core review passed 133 tests. The exercise assumes writers have stopped. Missing evidence cannot establish that a write never occurred.
+[Directory-only recovery](experiments/save-counter/README.md#when-the-original-caller-has-lost-the-id) adds an independent reader that receives no operation ID. It classified the original request and both competing operations in each scenario without selecting a save. The expanded dual-core review passed 133 tests. The original exercise assumed writers had stopped. Missing evidence cannot establish that a write never occurred.
+
+[Live inventory](experiments/save-counter/README.md#inventory-during-a-write) passed with a separate writer paused during its transaction. The pending request stayed unconfirmed through rollback and became verified only after commit. Tests also cover a commit between scans, incomplete publication and bounded retries during continuous changes.
 
 ## Next milestone and risk register
 
@@ -104,5 +106,5 @@ A separate [worker exit test](experiments/save-counter/README.md#interrupted-bac
 | Two trusted examples cannot establish a general SDK | Measure a larger C loop, stack use and frame timing before expanding the interface. |
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Review session lifetime before adding client controls. Keep the MCP prototype read-only. |
-| Prices, firmware, USB behavior and save flushing vary | Keep save conflicts blocked. Evaluate consistent inventory during live writes before considering persistent storage. Require separate approval for qualification. |
+| Prices, firmware, USB behavior and save flushing vary | Keep save conflicts blocked. Review retention, deletion and recovery from host failure before considering persistent storage. Require separate approval for qualification. |
 | Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

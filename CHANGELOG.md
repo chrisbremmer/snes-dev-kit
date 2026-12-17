@@ -2,6 +2,10 @@
 
 ## 2026-12-17 · Unreleased
 
+- Added a hardware arrival evidence sheet, contributor review steps and security guidance.
+
+- Tested explicit plugin replacement in a temporary home and added an offline source-only test runner.
+
 - Added full reference playthroughs, private HTML reports and `sdk.py rehearse` for a selected passing game.
 
 - Verified linked graphics and sound budgets, compared C gameplay physics and PCM in two emulators and recorded dependency review findings.

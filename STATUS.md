@@ -2,6 +2,10 @@
 
 **Offline rehearsal passed for both starter games in both emulators.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
+## Current verification
+
+The final dual-core review passed 161 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 141 tests and skipped 20 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
+
 ## Reef Run baseline
 
 Game source at cd9c992, test harness at 1dae9c1. macOS 27.2.1 arm64, Apple clang 21.0.0, Python 3.9.6, ca65 and ld65 V2.19 Git 0264732. Fresh project-local dependency fetch and rebuild in an isolated directory matched the working build. Two separate assemblies also compared equal. No cross-platform reproducibility claim.
@@ -82,6 +86,10 @@ The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check
 ## Mock transfer restart
 
 [Restart exercises](docs/mister-mock.md#process-restart-exercise) passed with a disposable mock journal and target. The reviewed Reef Run ROM produced the expected read-back in four scenarios. Dusk Drop’s last passing ROM also matched after a lost acknowledgment with one simulated write. Transfer remained uncertain. No target was discovered, no real save was read and no hardware was exercised. [Decision](docs/decisions/0011-simulated-restart.md)
+
+## Plugin replacement and source review
+
+The [local upgrade trial](docs/plugin-upgrade.md) on Codex CLI 0.178.0 showed that editing a stage and restarting the app-server kept the old project visible. Explicitly repeating the local add in the disposable home and starting a new client selected the replacement and rejected the old ID. The checked-in version is unchanged. The [source-only runner](docs/source-check.md) checks indexed files without installed cores, previous builds or existing project data.
 
 ## Offline rehearsal
 

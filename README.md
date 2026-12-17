@@ -97,7 +97,7 @@ Run `python3 tools/sdk.py projects ../my-game ../another-game` to list games by 
 
 ### Try the local plugin
 
-With Codex CLI installed, run `python3 tools/check_codex.py --plugin` to test the plugin in a disposable Codex home. The [plugin guide](plugin/README.md) includes an example prompt and a winning input sequence for a faster Orbit Drop variant. Your regular settings stay unchanged. The [routing check](plugin/README.md#test-what-codex-sees) verifies tool visibility and explicit skill loading. The [refresh check](plugin/README.md#refresh-selected-games) tests switching games and removing access to the previous selection.
+With Codex CLI installed, run `python3 tools/check_codex.py --plugin` to test the plugin in a disposable Codex home. The [plugin guide](plugin/README.md) includes an example prompt and a winning input sequence for a faster Orbit Drop variant. Your regular settings stay unchanged. The [routing check](plugin/README.md#test-what-codex-sees) verifies tool visibility and explicit skill loading. The [refresh check](plugin/README.md#refresh-selected-games) tests switching games. The [upgrade trial](docs/plugin-upgrade.md) found that restarting alone retained the old selection.
 
 ## Explore the repository
 
@@ -106,8 +106,9 @@ With Codex CLI installed, run `python3 tools/check_codex.py --plugin` to test th
 | Understand the build | [SDK commands](docs/sdk.md) · [ROM inspection](docs/cartridge.md) · [Cartridge runtime](docs/runtime.md) |
 | Edit graphics or controls | [Asset budgets](docs/assets.md) · [Linked asset audit](docs/asset-check.md) · [Gamepad support](docs/gamepad.md) · [Orbit Drop replay](docs/orbit-check.md) |
 | Connect an AI client | [Codex skill](.agents/skills/snes-starter/SKILL.md) · [MCP tools](docs/bridge.md) · [Client boundaries](docs/clients.md) |
-| Evaluate hardware | [Multi-console options](docs/multi-console.md) · [Original SNES bench](docs/first-bench.md) · [USB, SD and saves](docs/hardware.md) · [MiSTer simulation](docs/mister-mock.md) |
-| Follow development | [Project brief](docs/KICKOFF.md) · [Decisions](docs/decisions/README.md) · [Working agreements](AGENTS.md) |
+| Evaluate hardware | [Arrival checklist](docs/arrival.md) · [Multi-console options](docs/multi-console.md) · [Original SNES bench](docs/first-bench.md) · [USB, SD and saves](docs/hardware.md) · [MiSTer simulation](docs/mister-mock.md) |
+| Check a change | [Source-only tests](docs/source-check.md) · [Full rehearsal](docs/rehearsal.md) · [Dependency audit](docs/dependency-audit.md) |
+| Follow development | [Project brief](docs/KICKOFF.md) · [Decisions](docs/decisions/README.md) · [Local reviews](CONTRIBUTING.md) · [Security](SECURITY.md) · [Working agreements](AGENTS.md) |
 
 ## Project and licensing
 

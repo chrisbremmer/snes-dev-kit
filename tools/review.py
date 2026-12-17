@@ -1,4 +1,4 @@
-"""Offline acceptance checks for the reviewed Reef Run reference build."""
+"""Offline acceptance checks for both reviewed reference builds."""
 import argparse
 import hashlib
 import os
@@ -29,6 +29,7 @@ def orbit_review(both):
         rom = Path(built['artifact']).read_bytes()
     digest = hashlib.sha256(rom).hexdigest()
     if (digest != built['sha256'] or digest != inspection['sha256']
+            or digest != '7c22da2de8d5104afdbf193f88c229332d407e1892d858de7e330cb767fba0fe'
             or inspection['title'] != 'ORBIT DROP'):
         raise ValueError('Orbit source build and inspection disagree')
     build = ROOT / 'build'
@@ -64,6 +65,7 @@ def orbit_review(both):
         play.write_bytes(rom)
         os.replace(play, build/'orbit.sfc')
     print('Orbit Drop verified', digest, 'evidence', out.relative_to(ROOT))
+    return built
 
 
 def review(both):
@@ -81,6 +83,7 @@ def review(both):
         if (evidence/'reef.sfc').read_bytes() != Path(built['artifact']).read_bytes():
             raise ValueError('Starter and emulated images differ')
 
+    orbit = orbit_review(both)
     messages = [
         {'id': 1, 'method': 'initialize', 'params': {
             'clientInfo': {'name': 'review', 'version': '1'}, 'capabilities': {},
@@ -88,11 +91,18 @@ def review(both):
         {'method': 'notifications/initialized'},
         {'id': 2, 'method': 'tools/list'},
         {'id': 3, 'method': 'tools/call', 'params': {'name': 'inspect_reef'}},
+        {'id': 4, 'method': 'tools/call', 'params': {'name': 'inspect_orbit'}},
+        {'id': 5, 'method': 'tools/call', 'params': {'name': 'list_starters'}},
     ]
     payload = ''.join(json.dumps({'jsonrpc': '2.0', **m})+'\n' for m in messages)
     replies = [json.loads(line) for line in run('-B', 'tools/bridge.py', payload=payload).splitlines()]
-    if ([r['id'] for r in replies] != [1, 2, 3]
-            or [t['name'] for t in replies[1]['result']['tools']] != ['inspect_reef']
+    if ([r['id'] for r in replies] != [1, 2, 3, 4, 5]
+            or sorted(t['name'] for t in replies[1]['result']['tools'])
+               != ['inspect_orbit', 'inspect_reef', 'list_starters']
+            or replies[3]['result']['structuredContent'] != orbit['inspection']
+            or replies[4]['result']['structuredContent']['starters'] != [
+                {'id': key, 'title': report['inspection']['title'], 'inspect': 'inspect_' + key}
+                for key, report in [('reef', built), ('orbit', orbit)]]
             or replies[2]['result']['structuredContent'] != built['inspection']):
         raise ValueError('Unexpected MCP response')
     mock = json.loads(run('tools/mister_mock.py', '--fault', 'lost-ack'))
@@ -101,7 +111,6 @@ def review(both):
             or mock['inspection']['readback'] != 'match'):
         raise ValueError('Unexpected simulated recovery')
     print('Reef Run starter, emulator, MCP and simulated read-back agree:', BASELINE)
-    orbit_review(both)
 
 
 if __name__ == '__main__':

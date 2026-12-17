@@ -1,4 +1,4 @@
-"""Read-only MCP stdio experiment for the local Reef Run build."""
+"""Read-only MCP stdio experiment for the local starter builds."""
 import json
 import os
 from pathlib import Path
@@ -13,20 +13,32 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "2025-11-25"
 LIMIT = 65536
-TOOL = {
-    "name": "inspect_reef",
-    "description": "Validate the fixed local build/reef.sfc header and return its SHA-256.",
-    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
-    "annotations": {"readOnlyHint": True, "openWorldHint": False},
-}
+STARTERS = {"reef": "REEF RUN", "orbit": "ORBIT DROP"}
+INSPECTORS = {"inspect_" + key: key for key in STARTERS}
 
 
-def inspect_demo():
+def tool(name, description):
+    return {
+        "name": name,
+        "description": description,
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    }
+
+
+TOOLS = [tool("list_starters", "List supported starters and inspection tools.")] + [
+    tool(name, f"Validate the fixed local build/{key}.sfc header and return its SHA-256.")
+    for name, key in INSPECTORS.items()
+]
+
+
+def inspect_demo(key):
+    title = STARTERS[key]
     # Open relative to a pinned directory descriptor. Do not follow links or
     # wait on a named pipe. The kit root and its code must be trusted.
     directory = os.open(ROOT / "build", os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
     try:
-        fd = os.open("reef.sfc", os.O_NOFOLLOW | os.O_RDONLY | os.O_NONBLOCK,
+        fd = os.open(key + ".sfc", os.O_NOFOLLOW | os.O_RDONLY | os.O_NONBLOCK,
                      dir_fd=directory)
     finally:
         os.close(directory)
@@ -35,7 +47,7 @@ def inspect_demo():
         if not stat.S_ISREG(info.st_mode) or info.st_size != 32768:
             raise ValueError("unexpected build")
         result = inspect_rom(rom.read(32769))
-        if result["title"] != "REEF RUN":
+        if result["title"] != title:
             raise ValueError("unexpected title")
         return result
 
@@ -69,22 +81,30 @@ class Session:
                 return error(key, -32602, "Invalid client details")
             self.phase = "starting"
             result = {"protocolVersion": VERSION, "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "reef-inspector", "version": "0.1.0"}}
+                      "serverInfo": {"name": "starter-inspector", "version": "0.2.0"}}
         elif method == "ping":
             result = {}
         elif self.phase != "ready":
             return error(key, -32600, "Initialization required")
         elif method == "tools/list":
-            result = {"tools": [TOOL]}
+            result = {"tools": TOOLS}
         elif method == "tools/call":
-            if (params.get("name") != TOOL["name"] or params.get("arguments", {}) != {}
+            name = params.get("name")
+            if (not isinstance(name, str) or (name != "list_starters" and name not in INSPECTORS)
+                    or params.get("arguments", {}) != {}
                     or set(params) - {"name", "arguments", "_meta"}):
-                return error(key, -32602, "Only inspect_reef without arguments is supported")
+                return error(key, -32602, "Expected an advertised tool without arguments")
             try:
-                report = inspect_demo()
+                if name == "list_starters":
+                    report = {"schema": 1, "starters": [
+                        {"id": key, "title": STARTERS[key], "inspect": inspector}
+                        for inspector, key in INSPECTORS.items()
+                    ]}
+                else:
+                    report = inspect_demo(INSPECTORS[name])
             except (OSError, ValueError):
                 result = {"isError": True, "content": [
-                    {"type": "text", "text": "Missing or invalid local Reef Run build"}]}
+                    {"type": "text", "text": "Missing or invalid local starter build"}]}
             else:
                 result = {"structuredContent": report, "content": [
                     {"type": "text", "text": json.dumps(report)}]}

@@ -1,22 +1,32 @@
 # Read-only MCP experiment
 
-The local Python process exposes one tool, `inspect_reef`, with no arguments. It reads the fixed project-local file `build/reef.sfc` and returns the [structural report](cartridge.md) as JSON and text. Compare its SHA-256 with [Project HQ](../STATUS.md). A structurally valid rebuild with a different hash still requires its own gameplay and provenance checks.
+The local Python process advertises three tools. All accept only an empty argument object or omitted arguments. Each response includes structured JSON and an equivalent text block.
+
+| Tool | Result |
+|---|---|
+| `list_starters` | Static catalog with `schema` 1 and a `starters` array containing `id`, `title` and `inspect` for each starter. No directory enumeration or build required. |
+| `inspect_reef` | [Structural report](cartridge.md) for `build/reef.sfc` with title REEF RUN. |
+| `inspect_orbit` | Same report for `build/orbit.sfc` with title ORBIT DROP. |
+
+The catalog describes supported templates even if builds are missing. Each inspector checks only its assigned path and title. Compare each SHA-256 with [Project HQ](../STATUS.md). A structurally valid rebuild with a different hash still requires its own gameplay and provenance checks.
 
 ## Smoke test
 
-Run from the trusted repository root after `tools/check.sh`. The process exits at end of input. This does not register a server, install a plugin or change Codex settings.
+Run from the trusted repository root after `python3 tools/review.py` builds and verifies both starters. The process exits at end of input. This does not register a server, install a plugin or change Codex settings.
 
 ```sh
 python3 -B tools/bridge.py <<'EOF_MCP'
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","clientInfo":{"name":"test","version":"1"},"capabilities":{}}}
 {"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"inspect_reef"}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_starters"}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"inspect_reef"}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"inspect_orbit"}}
 EOF_MCP
 python3 -m unittest discover -s tests -p test_bridge.py
 ```
 
-Expect three responses. The initialization notification receives none. Check for `result.isError` when the build is missing or invalid. Tests start a real subprocess against temporary synthetic fixtures. A separate live smoke test returned the original 32 KiB baseline on 2026-12-17.
+Expect five responses. The initialization notification receives none. Check for `result.isError` when the build is missing or invalid. Tests start a real subprocess against temporary synthetic fixtures. A separate live smoke test returned both 32 KiB baselines on 2026-12-17.
 
 ## Scope and protocol
 

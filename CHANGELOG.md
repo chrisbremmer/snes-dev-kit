@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Added read-only inventory for simulated restarts where the caller lost its operation ID. Unmatched backups stay unverified.
+
 - Recovered synthetic SRAM by operation ID after both processes exited. Verified cross-core resume with identical competing backups and raced duplicate submissions.
 
 - Tested backup worker exits on either side of commit and verified both cases through repeated read-only inspection.

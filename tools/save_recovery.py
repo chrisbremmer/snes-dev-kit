@@ -1,4 +1,5 @@
 """Test losing both the Save Counter coordinator and its writer. Private fixtures only."""
+from contextlib import closing
 from dataclasses import asdict
 from hashlib import sha256
 import json
@@ -34,7 +35,7 @@ def record(folder, operation, rom, data):
         os.fsync(output.fileno())
 
 
-def inspect(folder, operation):
+def _request(folder, operation):
     raw = read_file(intent_path(folder, operation), 256)
     fields, _, check = raw.rpartition(b':')
     if sha256(fields).hexdigest().encode('ascii') != check:
@@ -42,9 +43,43 @@ def inspect(folder, operation):
     version, stored, rom, digest = fields.decode('ascii').split(':')
     if version != 'v1' or stored != operation:
         raise ValueError('Wrong backup intent')
+    archive._validate_rom(rom)
+    if not re.fullmatch('[0-9a-f]{64}', digest):
+        raise ValueError('Invalid intent digest')
+    return rom, digest
+
+
+def inspect(folder, operation):
+    rom, digest = _request(folder, operation)
     receipt = archive.lookup(folder / 'archive.sqlite', rom, operation, digest)
     return dict(operation=operation, acknowledgment='unknown',
                 receipt=asdict(receipt) if receipt else None)
+
+
+def inventory(folder):
+    """Classify a quiescent private fixture. Never select or restore a save."""
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError('Expected private fixture directory')
+    intents = {}
+    for path in folder.iterdir():
+        if path.name.endswith('.intent'):
+            operation = path.name[:-7]
+            intents[operation] = _request(folder, operation)
+    with closing(archive._open(folder / 'archive.sqlite', 'ro')) as db:
+        db.execute('BEGIN')
+        result = {}
+        for operation, in db.execute('SELECT operation FROM operations'):
+            archive._validate_operation(operation)
+            result[operation] = 'orphan'
+        for operation, (rom, digest) in intents.items():
+            receipt = archive._lookup(db, rom, operation, digest)
+            result[operation] = 'verified' if receipt else 'unconfirmed'
+        return result
+
+
+def _discover(folder, pipe):
+    pipe.send_bytes(json.dumps(inventory(folder)).encode())
+    pipe.close()
 
 
 def _run(target, args, expected=0):
@@ -108,6 +143,16 @@ def exercise(rom, data, *, before):
                 reports.append(json.loads(reader.recv_bytes(2048)))
             if sha256(db.read_bytes()).digest() != fingerprint:
                 raise ValueError('Inspection changed archive')
+        # This process receives only the workspace and its output channel.
+        reader, writer = multiprocessing.get_context('spawn').Pipe(duplex=False)
+        with reader, writer:
+            _run(_discover, (folder, writer))
+            writer.close()
+            found = json.loads(reader.recv_bytes(2048))
+        if (found.get(operation) != ('unconfirmed' if before else 'verified')
+                or len(found) != 3 or list(found.values()).count('orphan') != 2
+                or sha256(db.read_bytes()).digest() != fingerprint):
+            raise ValueError('Inconsistent backup inventory')
         report = reports[0]
         if (reports[1:] != [report, report] or report['operation'] != operation
                 or report['acknowledgment'] != 'unknown' or (report['receipt'] is None) != before):
@@ -118,6 +163,6 @@ def exercise(rom, data, *, before):
             recovered = archive.restore(db, rom, receipt)
             if receipt.revision != 2 or recovered != data:
                 raise ValueError('Recovered wrong save')
-        report.update(writer_exit=71 if before else 72, coordinator_exit=73,
+        report.update(inventory=found, writer_exit=71 if before else 72, coordinator_exit=73,
                       latest_revision=later.revision, inspections=len(reports))
         return recovered, report

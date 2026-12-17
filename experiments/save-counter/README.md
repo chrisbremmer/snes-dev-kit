@@ -50,3 +50,15 @@ Each fresh inspector receives the private directory and operation ID. It looks u
 | 72, after commit before reply | 2 | 3 | Restore revision 2 into the fresh emulator in step 2 |
 
 Acknowledgment remains unknown in both cases. No inspector retries the write. Identical backups arrive in sequence here. Separate concurrent tests race two writers using shared and distinct IDs. See [why we retain operation identity](../../docs/decisions/0013-backup-identity.md).
+
+### When the original caller has lost the ID
+
+A separate reader receives only the temporary directory and its output channel after the writers exit. It lists every tracked operation in the initialized fixture, selects nothing and restores nothing. The `inventory` field reports one of three outcomes per ID.
+
+| Outcome | Evidence |
+|---|---|
+| `verified` | The request matches the database binding, receipt and full SRAM digest. |
+| `unconfirmed` | The request exists without a matching committed operation. |
+| `orphan` | An operation exists without a request file. Its payload is unverified. |
+
+The two competing writes deliberately omit request files. A missing database, damaged request or mismatched binding fails inspection. A request lost along with every corresponding database entry leaves nothing to discover. This test assumes an idle private directory and never scans a game library.

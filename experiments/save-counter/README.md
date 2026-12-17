@@ -37,3 +37,16 @@ The command prints the private evidence directory under `artifacts/<ROM SHA-256>
 Run `python3 -m unittest discover -s tests -p 'test_save*.py'` for the archive and worker tests. One writer exits after checking its insert inside the transaction. Only revision 1 remains visible. A second scenario exits after commit without returning a receipt. Both revisions remain visible. The parent checks each result twice through read-only connections, checks database integrity and never retries the write.
 
 The parent knows the synthetic payload and next revision in advance. This exercises one writer exiting while the parent stays alive. It does not cover a host crash, physical power loss, competing writes during recovery or a missing parent receipt.
+
+## Losing both processes
+
+The emulator exercise goes further. Before step 2 it creates two additional disposable archives using the exact SRAM from step 1. For each archive, a coordinator records a request, another backup with identical bytes takes revision 1 and the requested writer exits abruptly. The coordinator exits too. Only the test harness survives.
+
+Each fresh inspector receives the private directory and operation ID. It looks up the original request once before a later identical backup and twice afterward. All three results must agree. Read the `recovery` section of `verification.json` to see the exits, selected receipt and latest revision for each source core.
+
+| Writer exit | Requested revision | Latest revision after competing backup | Action |
+|---|---|---|---|
+| 71, after read-back inside the transaction | No receipt found | 2 | Leave unconfirmed |
+| 72, after commit before reply | 2 | 3 | Restore revision 2 into the fresh emulator in step 2 |
+
+Acknowledgment remains unknown in both cases. No inspector retries the write. Identical backups arrive in sequence here. Separate concurrent tests race two writers using shared and distinct IDs. See [why we retain operation identity](../../docs/decisions/0013-backup-identity.md).

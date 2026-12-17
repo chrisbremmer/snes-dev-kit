@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Recovered synthetic SRAM by operation ID after both processes exited. Verified cross-core resume with identical competing backups and raced duplicate submissions.
+
 - Tested backup worker exits on either side of commit and verified both cases through repeated read-only inspection.
 
 - Added Save Counter and verified two-way emulator SRAM recovery, corruption detection and rollback using temporary synthetic backups. Rebuild the native host with `tools/setup.sh` before review.

@@ -89,6 +89,8 @@ The [SRAM experiment](experiments/save-counter/README.md) built a 32 KiB LoROM t
 
 A separate [worker exit test](experiments/save-counter/README.md#interrupted-backups) left only the original revision before commit and both revisions after a lost reply. The parent retained the expected receipt and inspected twice without replaying the write. The default review passed 118 tests.
 
+[Coordinator and writer exit](experiments/save-counter/README.md#losing-both-processes) now runs in both emulator directions. The dual-core review passed 127 tests. Three fresh readers agreed on each original operation across a later identical backup. Only the committed scenario supplied a receipt. Both cores resumed revision 2 while revision 3 was latest. Separate concurrent tests verified duplicate rejection and distinct operation identities. [Decision](docs/decisions/0013-backup-identity.md)
+
 ## Next milestone and risk register
 
 [Multi-console buying review](docs/multi-console.md) recommends MiSTER Pi Turbo first for expansion. Original hardware remains a separate qualification step.
@@ -100,5 +102,5 @@ A separate [worker exit test](experiments/save-counter/README.md#interrupted-bac
 | Two trusted examples cannot establish a general SDK | Measure a larger C loop, stack use and frame timing before expanding the interface. |
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Review session lifetime before adding client controls. Keep the MCP prototype read-only. |
-| Prices, firmware, USB behavior and save flushing vary | Test recovery when the parent also exits and competing writes change revision order. Require separate approval for qualification. |
+| Prices, firmware, USB behavior and save flushing vary | Keep save conflicts blocked. Test recovery when the latest request record is missing and no caller retains the operation ID. Require separate approval for qualification. |
 | Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

@@ -25,3 +25,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0011 · Recover a simulated operation after worker exit](0011-simulated-restart.md)
 
 [0012 · Verify cartridge save recovery in isolation](0012-save-counter.md)
+
+[0013 · Recover a backup by its original operation](0013-backup-identity.md)

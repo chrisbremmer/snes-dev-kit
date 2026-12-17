@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory, mkdtemp
 
 import emulation
 import sdk
+import save_recovery
 from save_archive import backup, restore
 
 ROOT = sdk.KIT
@@ -113,7 +114,7 @@ def check(both):
                     command='python3 tools/save_check.py' + (' --both' if both else ''),
                     sources={name: digest(data) for name, data in files.items()},
                     binaries={k: digest(v.read_bytes()) for k, v in binaries.items()},
-                    runs=[], backups=[])
+                    runs=[], backups=[], recovery={})
     for index, core in enumerate(cores):
         target = cores[(index+1) % len(cores)]
         with TemporaryDirectory() as tmp:
@@ -121,7 +122,10 @@ def check(both):
             data, run = boot(out, core+'-blank', core, rom, BLANK, ONE)
             manifest['runs'].append(run)
             first = backup(db, BASELINE, data)
-            data, run = boot(out, core+'-resume', target, rom, restore(db, BASELINE, first), TWO)
+            _, interrupted = save_recovery.exercise(BASELINE, data, before=True)
+            recovered, committed = save_recovery.exercise(BASELINE, data, before=False)
+            manifest['recovery'][core] = dict(before_commit=interrupted, lost_reply=committed)
+            data, run = boot(out, core+'-resume', target, rom, recovered, TWO)
             manifest['runs'].append(run)
             second = backup(db, BASELINE, data)
             if restore(db, BASELINE, second) != TWO or restore(db, BASELINE, first) != ONE:

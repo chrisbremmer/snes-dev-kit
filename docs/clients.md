@@ -8,7 +8,7 @@ The installed ModRetro Chromatic plugin's public listing describes editable GB S
 
 ## Local authoring
 
-The repository includes a [starter skill](../.agents/skills/snes-starter/SKILL.md). In a session where it is available, try “Use $snes-starter to create a disposable Orbit game under build/, change the capsule colors and show me the result.” The skill passed structural validation. Automatic discovery and invocation in a fresh client remain untested. The [bridge](bridge.md) exposes catalog and structural inspection only. The CLI handles project creation and trusted builds.
+The repository includes a [starter skill](../.agents/skills/snes-starter/SKILL.md). In a session where it is available, try “Use $snes-starter to create a disposable Orbit game under build/, change the capsule colors and show me the result.” The skill passed structural validation. Automatic discovery and invocation in a fresh client remain untested. The [bridge](bridge.md) lists and inspects explicitly configured projects by ID as well as the two starter builds. The CLI handles project creation and trusted builds.
 
 ## Proposed interfaces
 

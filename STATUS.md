@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**Project status and return to a passing build verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Read-only project selection verified with Codex CLI.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -60,6 +60,10 @@ The [pause script](examples/pause.json) passed three visual assertions per game 
 ## Project return
 
 [SDK status and reopen](docs/sdk.md#return-to-a-game) follow the development workflow in [decision 0007](docs/decisions/0007-project-return.md). Preview dependency checks passed on the baseline Mac. The live loopback check served another 100 Orbit Drop frames after deliberately breaking the disposable project's art generator, with the same SHA-256 and no rebuild. Source and test drift, renamed projects, foreign pointers, redirected records and damaged ROMs have regression coverage. Full dual-core review passed 74 tests. The default review passed 75 after adding a special-file preservation check. No library or hardware integration was attempted.
+
+## Project selection
+
+[The catalog](docs/bridge.md) accepts explicit folders only. With Codex CLI 0.178.0, `python3 tools/check_codex.py` discovered five tools and listed and inspected one generated game by ID using temporary settings and an ephemeral thread. No permanent installation or model turn. Separate bridge tests verified actual bsnes evidence, detected source drift and rejected invalid IDs and replaced folders. The 83-test dual-core review retained both baseline ROM hashes. [Design](docs/decisions/0008-project-selection.md)
 
 ## Next milestone and risk register
 

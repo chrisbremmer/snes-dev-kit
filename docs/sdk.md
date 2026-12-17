@@ -35,6 +35,10 @@ Each command emits a JSON object with `schema: 1` and `ok`. Runtime errors retur
 
 **Trust boundary.** Build executes Python, assembly and linker inputs from a trusted project. It never takes a command from metadata or project build scripts. Each subprocess has a 30-second timeout. This is no sandbox. Use trusted local filesystems, tool binaries and parent directories. Symlinked source files and final project/build directories are rejected, but paths must remain stable and trusted during execution. Extra project files are omitted from the snapshot. Absolute includes, subprocess descendants, diagnostic output and memory consumption are not isolated. Keep build diagnostics private.
 
+## Select among projects
+
+Use `projects DIR [DIR ...]` with up to 16 explicit game folders. Add `--id UUID` to inspect a listed game. The [selection guide](bridge.md#connect-selected-games-to-codex) covers output fields and the matching MCP tools. Use status for full local paths.
+
 ## Return to a game
 
 ```sh

@@ -15,3 +15,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0006 · Preview the tested ROM](0006-checked-preview.md)
 
 [0007 · Return to a tested development build](0007-project-return.md)
+
+[0008 · Select projects by ID within explicit folders](0008-project-selection.md)

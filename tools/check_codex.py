@@ -1,4 +1,5 @@
 """Optional local Codex CLI app-server smoke test. No model turn or user config."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -28,10 +29,17 @@ def rpc(process, method, params, key=None):
     raise ValueError("Codex exited before responding")
 
 
-def exercise(process, folder, info):
+def exercise(process, folder, info, installed=None):
     rpc(process, "initialize", {"clientInfo": {"name": "snes_check", "version": "1.0.0"},
                                 "capabilities": {"experimentalApi": True}}, 1)
     rpc(process, "initialized", {})
+    if installed:
+        listing = rpc(process, "skills/list", {"cwds": [str(folder)], "forceReload": True}, 6)
+        skills = [entry for entry in listing["data"][0]["skills"]
+                  if entry.get("pluginId") == "snes-dev-kit@snes-local"]
+        if (len(skills) != 1 or not skills[0]["enabled"]
+                or Path(skills[0]["path"]).resolve() != installed / "skills/snes-starter/SKILL.md"):
+            raise ValueError("Installed skill not discovered in the temporary cache")
     servers = rpc(process, "mcpServerStatus/list", {}, 2)
     tools = next((r["tools"] for r in servers["data"] if r["name"] == "snes"), {})
     if set(tools) != {"inspect_reef", "inspect_orbit", "list_starters", "list_projects", "inspect_project"}:
@@ -55,7 +63,32 @@ def exercise(process, folder, info):
         raise ValueError("Incorrect selection")
 
 
-def check(folder):
+def install(codex, folder, env, game):
+    if __package__:
+        from .stage_plugin import stage
+    else:
+        from stage_plugin import stage
+    market = stage(folder, [game])
+
+    def run(*args):
+        return json.loads(subprocess.check_output(
+            [codex, "plugin", *args, "--json"], env=env, cwd=folder,
+            stderr=subprocess.PIPE, timeout=20))
+
+    run("marketplace", "add", str(market))
+    result = run("add", "snes-dev-kit@snes-local")
+    installed = Path(result["installedPath"]).resolve()
+    if not installed.is_relative_to(folder / "plugins/cache"):
+        raise ValueError("Unexpected plugin cache")
+    source = market / "plugins/snes-dev-kit"
+    for name in (".codex-plugin/plugin.json", ".mcp.json", "skills/snes-starter/SKILL.md",
+                 "skills/snes-starter/kit.json"):
+        if (source / name).read_bytes() != (installed / name).read_bytes():
+            raise ValueError("Plugin cache differs from staged source")
+    return installed
+
+
+def check(folder, plugin=False):
     codex = shutil.which("codex")
     if not codex:
         raise ValueError("Optional Codex CLI is missing")
@@ -65,15 +98,19 @@ def check(folder):
     args = ["-B", str(ROOT / "tools/bridge.py"), "--project", str(game)]
     config = ('[analytics]\nenabled=false\n[mcp_servers.snes]\ncommand='
               + json.dumps(sys.executable) + '\nargs=' + json.dumps(args) + '\n')
+    if plugin:
+        # No standalone MCP registration. Discovery must come from the plugin.
+        config = "[analytics]\nenabled=false\n"
     (folder / "config.toml").write_text(config)
     env = {"HOME": str(folder), "CODEX_HOME": str(folder),
            "PATH": os.environ["PATH"], "TMPDIR": str(folder)}
+    installed = install(codex, folder, env, game) if plugin else None
     with subprocess.Popen([codex, "app-server"], cwd=folder, env=env, text=True,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL) as process:
         try:
             signal.alarm(45)
-            exercise(process, folder, info)
+            exercise(process, folder, info, installed)
         finally:
             signal.alarm(0)
             process.stdin.close()
@@ -84,6 +121,8 @@ def check(folder):
                 raise
     if process.returncode:
         raise RuntimeError("Codex did not close cleanly")
+    if installed:
+        print("Temporary plugin installation and cached skill verified")
     print("Codex discovered five SNES tools and selected the temporary project by ID")
 
 
@@ -92,6 +131,9 @@ def timeout(*_):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plugin", action="store_true", help="test a disposable local plugin install")
+    args = parser.parse_args()
     signal.signal(signal.SIGALRM, timeout)
     with tempfile.TemporaryDirectory() as tmp:
-        check(Path(tmp).resolve())
+        check(Path(tmp).resolve(), args.plugin)

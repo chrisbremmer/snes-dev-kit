@@ -20,6 +20,8 @@ Independent replay confirmed movement, pause, resume and reset. Live Codex brows
 
 ## Next milestone and risk register
 
+[Multi-console buying review](docs/multi-console.md) recommends MiSTER Pi Turbo first for expansion. Original hardware remains a separate qualification step.
+
 [First hardware bench](docs/first-bench.md) priced for HDMI. Standard LoROM matches the tagged FXPAK firmware by inspection. Rev D USB remains experimental. No purchases or physical tests.
 
 | Risk | Next gate |

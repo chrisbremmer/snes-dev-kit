@@ -20,8 +20,7 @@ The check builds twice, compares bytes, validates the image and runs a scripted 
 
 ## Research
 
-- [Recommended US console and HDMI shopping list](docs/first-bench.md)
-
+- [Multi-console shopping list](docs/multi-console.md) and [original SNES qualification bench](docs/first-bench.md)
 - [Hardware, US costs, USB, SD, standalone cartridges and saves](docs/hardware.md)
 - [Toolchains, consoles, asset and audio pipelines, emulators and licensing](docs/software.md)
 - [SDK, Codex, MCP, preview security and library boundaries](docs/clients.md)

@@ -1,8 +1,8 @@
 # SNES Dev Kit
 
-A working name for an independent, open-source project in development. The goal is to go from a new idea to a playable, original Super Nintendo or Super Famicom homebrew game with a reproducible local build, a controllable emulator and an optional path to compatible hardware.
+A working name for an independent public project in development. The goal is to go from a new idea to a playable, original Super Nintendo or Super Famicom homebrew game with a reproducible local build, a controllable emulator and an optional path to compatible hardware.
 
-**First playable on Apple Silicon** · [Reef Run](examples/README.md) is an original 32 KiB SNES game. No public release or license grant yet.
+**First playable on Apple Silicon** · [Reef Run](examples/README.md) is an original 32 KiB SNES game. Source is public for inspection. No distribution license or packaged release yet.
 
 ## Play locally
 

@@ -6,7 +6,7 @@ Start with STATUS.md, docs/KICKOFF.md and the relevant decision records. Check G
 
 - Keep the local toolchain, developer tools, plugin adapters, hardware interfaces and small original examples in this repository. Add directories as their implementations emerge. Standalone games get independent repositories.
 - Keep The Cabinet read-only and optional. Leave other repositories, installed applications, game libraries, personal saves, active previews and Codex sidebar groups alone. Never copy private workspace content into this repo.
-- SNES Dev Kit is a working name. Commit locally in small, descriptive increments. Wait for the owner's explicit approval of a permanent name, license and public publication before publishing. Do not create a remote, upload artifacts or contact others during the kickoff.
+- SNES Dev Kit is a working name. Commit locally in small, descriptive increments. The owner approved a public source repository at chrisbremmer/snes-dev-kit. Push only reviewed main history with no-reply metadata. Keep private refs local. Wait for explicit approval of a permanent name, license and packaged releases. Do not upload build artifacts or contact others during kickoff.
 - Design original interfaces from public documentation and properly licensed source. Identify the license of each tool, linked runtime, firmware, sample, emulator and asset separately. Preserve attributions. Do not include commercial ROMs, extracted assets, proprietary binaries or keys. No circumvention.
 
 ## Verification and safety

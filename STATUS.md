@@ -1,10 +1,10 @@
 # Project HQ · 2026-12-17
 
-**First playable verified locally.** SNES Dev Kit remains provisional. No remote, public license, release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**First playable verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
-Game source at e698757, test harness at 21683d3. macOS 27.2.1 arm64, Apple clang 21.0.0, Python 3.9.6, ca65 and ld65 V2.19 Git 0264732. Fresh project-local dependency fetch and rebuild in an isolated directory matched the working build. Two separate assemblies also compared equal. No cross-platform reproducibility claim.
+Game source at cd9c992, test harness at 1dae9c1. macOS 27.2.1 arm64, Apple clang 21.0.0, Python 3.9.6, ca65 and ld65 V2.19 Git 0264732. Fresh project-local dependency fetch and rebuild in an isolated directory matched the working build. Two separate assemblies also compared equal. No cross-platform reproducibility claim.
 
 - SHA-256 `bd4780741c23f0f3eb2283e03236782cf8d5b463404cac3ac1952fd6d904b6c4`
 - Headerless NTSC LoROM, 32,768 bytes, ROM only, no SRAM. Header title, mapping, size, cartridge type, reset range ($8000), checksum ($2791) and complement checked. Structural checks are specific to this example.
@@ -26,4 +26,4 @@ Independent replay confirmed movement, pause, resume and reset. Live Codex brows
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Test authorization and path boundaries before MCP integration. |
 | Prices, firmware, USB behavior and save flushing vary | Buy nothing now. Model failures and recovery first. Require separate approval for qualification. |
-| Release identity and rights unresolved | Owner decisions on name, license and publication remain separate. |
+| Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

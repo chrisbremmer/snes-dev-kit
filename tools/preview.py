@@ -4,6 +4,7 @@ import html
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import secrets
+import re
 
 if __package__:
     from .emulation import Emulator, cores
@@ -19,10 +20,19 @@ def page_for(game):
         'REEF RUN': ('Reef Run', '↑ ↓ ← → Swim'),
     }.get(title, (title, 'D-pad · Arrows'))
     page = Path(__file__).with_name('play.html').read_text()
-    return (page.replace('RATE', str(game.rate)).replace('DIGEST', info['sha256'][:12])
-            .replace('GAME_MOVEMENT', movement)
-            .replace('GAME_TITLE', html.escape(display))
-            .encode())
+    project = info.get("project")
+    if project:
+        display = project["title"]
+    details = ""
+    if project and not info.get("reopened"):
+        details = "<p>" + html.escape(project["objective"]) + "</p>"
+        movement = project["controls"]
+    if info.get("reopened"):
+        details = "<p>Last tested build · " + html.escape(title) + "</p>"
+    fields = {"RATE": str(game.rate), "DIGEST": info["sha256"][:12],
+              "GAME_TITLE": html.escape(display), "GAME_MOVEMENT": html.escape(movement),
+              "GAME_DETAILS": details}
+    return re.sub("|".join(fields), lambda match: fields[match.group()], page).encode()
 
 
 def handler_for(game, token, hostport):

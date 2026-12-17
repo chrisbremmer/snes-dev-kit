@@ -12,8 +12,10 @@ import sys
 from tempfile import TemporaryDirectory
 
 if __package__:
+    from . import project_info
     from .cartridge import MAX_ROM_SIZE, inspect_rom
 else:
+    import project_info
     from cartridge import MAX_ROM_SIZE, inspect_rom
 
 KIT = Path(__file__).resolve().parents[1]
@@ -77,13 +79,15 @@ def project_sources(project):
 def new_project(project, template="reef"):
     files = project_sources(TEMPLATES[template])
     script = read_file(KIT / "examples/pause.json", 65536)
+    info = project_info.create(template)
     project.mkdir()
+    (project / "snes.json").write_text(json.dumps(info, indent=2) + "\n")
     (project / "playtest.json").write_bytes(script)
     for name, data in files.items():
         (project / name).write_bytes(data)
     (project / ".gitignore").write_text("/build/\n*.sfc\n*.srm\n*.sav\n__pycache__/\n")
     return {"template": template, "project": str(project.resolve()), "sources": list(files),
-            "script": "playtest.json"}
+            "script": "playtest.json", "metadata": info}
 
 
 def publish(directory, name, data):
@@ -160,10 +164,42 @@ def test_project(project, script):
         from .replay import replay
     else:
         from replay import replay
+    info = project_info.load(project)
     built = build(project)
+    if info:
+        built["project_id"] = info["id"]
     result = replay(Path(built["artifact"]), script or project / "playtest.json",
                     expected_sha256=built["sha256"], require_checks=True, build_report=built)
+    if info and result["ok"]:
+        if __package__:
+            from .last_tested import remember
+        else:
+            from last_tested import remember
+        remember(project, info, built, result)
     return {**built, "replay": result}
+
+
+def status(project, compare=True):
+    if __package__:
+        from .last_tested import load, digest
+    else:
+        from last_tested import load, digest
+    info = project_info.load(project)
+    last = load(project, info)
+    report = {"project": info, "last_tested": last, "sources_match": None,
+              "default_script_matches": None}
+    if compare and last:
+        try:
+            current = {k: digest(v) for k, v in project_sources(project).items()}
+            report["sources_match"] = current == last["sources"]
+        except (ValueError, OSError):
+            report["sources_match"] = False
+        try:
+            script = read_file(project / "playtest.json", 65536)
+            report["default_script_matches"] = digest(script) == last["script_sha256"]
+        except (ValueError, OSError):
+            report["default_script_matches"] = False
+    return report
 
 
 def checked_build(project, script):
@@ -192,13 +228,23 @@ def preview_bytes(built):
     return rom
 
 
-def play(project, check, script):
+def play(project, check, script, reopen=False):
     if __package__:
         from .preview import Emulator, serve
     else:
         from preview import Emulator, serve
-    built = checked_build(project, script) if check or script else build(project)
+    info = project_info.load(project)
+    if reopen:
+        record = status(project, compare=False)
+        if not record["last_tested"]:
+            raise ValueError("No tested build. Run sdk.py test on a generated project first.")
+        built = {**record["last_tested"], "reopened": True}
+    else:
+        built = checked_build(project, script) if check or script else build(project)
     game = Emulator("bsnes", preview_bytes(built))
+    if info:
+        game.info["project"] = info
+    game.info["reopened"] = reopen
 
     def ready(url):
         print(json.dumps({"schema": 1, "ok": True, **built, "url": url}), flush=True)
@@ -209,7 +255,10 @@ def play(project, check, script):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True, dest="command")
-    commands.add_parser("doctor", help="check the local assembly toolchain")
+    diag = commands.add_parser("doctor", help="check the local assembly toolchain")
+    diag.add_argument("--play", action="store_true", help="also check preview dependencies")
+    commands.add_parser("status", help="show project and last tested build").add_argument("directory", type=Path)
+    commands.add_parser("reopen", help="play the last passing ROM without rebuilding").add_argument("directory", type=Path)
     new = commands.add_parser("new", help="create an editable starter game")
     new.add_argument("directory", type=Path)
     new.add_argument("--template", choices=TEMPLATES, default="reef")
@@ -226,6 +275,21 @@ def main():
     try:
         if args.command == "doctor":
             result = doctor()
+            if args.play:
+                if __package__:
+                    from . import readiness
+                else:
+                    import readiness
+                result.update(readiness.check())
+                if not result["ready"]:
+                    print(json.dumps({"schema": 1, "ok": False, **result,
+                                      "error": "Check preview dependencies"}))
+                    return 1
+        elif args.command == "status":
+            result = status(args.directory)
+        elif args.command == "reopen":
+            play(args.directory, False, None, reopen=True)
+            return 0
         elif args.command == "new":
             result = new_project(args.directory, args.template)
         elif args.command == "build":

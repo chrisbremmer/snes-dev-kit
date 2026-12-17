@@ -20,6 +20,14 @@ def check(project, template, checked):
     cmd = [sys.executable, SDK, "play", str(project)]
     if checked:
         cmd.append("--check")
+    digest = session(cmd, template, checked)
+    if checked:
+        (project / "art.py").write_text("raise RuntimeError('broken edit')")
+        if session([sys.executable, SDK, "reopen", str(project)], template, False) != digest:
+            raise ValueError("Reopened wrong build")
+
+
+def session(cmd, template, checked):
     with tempfile.TemporaryFile() as log, subprocess.Popen(
             cmd, stdout=subprocess.PIPE, stderr=log, text=True) as process:
         try:
@@ -49,7 +57,9 @@ def check(project, template, checked):
                 if response.status != 200 or len(frame) < 256 * 224 * 2:
                     raise ValueError("Preview did not return video")
             conn.close()
-            print(template, digest, "checked" if checked else "direct", "100 frames")
+            if cmd[2] == "reopen" and b"Last tested build" not in page:
+                raise ValueError("Reopened build unlabeled")
+            print(template, digest, "checked" if checked else cmd[2], "100 frames")
         finally:
             if process.poll() is None:
                 process.send_signal(signal.SIGINT)
@@ -60,6 +70,7 @@ def check(project, template, checked):
                     raise
         if process.returncode:
             raise RuntimeError("Preview failed to shut down cleanly")
+        return digest
 
 
 if __name__ == "__main__":

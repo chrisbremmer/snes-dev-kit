@@ -39,6 +39,18 @@ class PreviewTests(TestCase):
         self.assertTrue(self.request(body=b'\x80').endswith(b'frame'))
         self.game.step.assert_called_once_with(128)
 
+    def test_project_text_is_inert_and_rendered_once(self):
+        self.game.info["project"] = {"title": "GAME_MOVEMENT <script>",
+                                     "objective": "<img> DIGEST", "controls": "<input>"}
+        page = page_for(self.game).decode()
+        self.assertIn("GAME_MOVEMENT &lt;script&gt;", page)
+        self.assertIn("&lt;img&gt; DIGEST", page)
+        self.assertIn("&lt;input&gt;", page)
+        self.game.info["reopened"] = True
+        page = page_for(self.game).decode()
+        self.assertIn("Last tested build", page)
+        self.assertNotIn("&lt;img&gt;", page)
+
     def test_starter_labels(self):
         self.game.info['sha256'] = '0123456789abcdef' * 4
         for title, display, movement in [('REEF RUN', 'Reef Run', 'Swim'),

@@ -1,13 +1,13 @@
 <!doctype html><meta charset=utf-8><title>GAME_TITLE · Local SNES</title>
 <style>
 body{background:#06162c;color:#ddf7ff;font:16px system-ui;margin:0;display:grid;place-items:center;min-height:100vh}
-main{width:min(94vw,84vh,768px)}
+main{overflow-wrap:anywhere;width:min(94vw,84vh,768px)}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 strong{font-size:23px}small{color:#82dadb;font:13px monospace}
 canvas{display:block;width:100%;image-rendering:pixelated;margin:18px 0;box-shadow:0 15px 45px #0005}
 button{background:#ffdc80;color:#13274d;font:inherit;border:none;border-radius:6px;padding:8px 14px;cursor:pointer}
 </style>
-<main><header><strong>GAME_TITLE</strong><small>SNES / DIGEST</small></header>
+<main><header><strong>GAME_TITLE</strong><small>SNES / DIGEST</small></header>GAME_DETAILS
 <canvas width=256 height=224></canvas>
 <footer><button>Enter · Start / Pause</button><span>GAME_MOVEMENT</span><span>R &nbsp; Restart</span></footer>
 <p><label><input type="checkbox" id="controller"> Use gamepad</label> &nbsp;<small id="pad-state"></small></p></main>

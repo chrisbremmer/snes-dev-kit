@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**Codex plugin checks and simulated transfer recovery passed.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Synthetic save recovery passed across two emulators.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -83,6 +83,10 @@ The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check
 
 [Restart exercises](docs/mister-mock.md#process-restart-exercise) passed with a disposable mock journal and target. The reviewed Reef Run ROM produced the expected read-back in four scenarios. Dusk Drop’s last passing ROM also matched after a lost acknowledgment with one simulated write. Transfer remained uncertain. No target was discovered, no real save was read and no hardware was exercised. [Decision](docs/decisions/0011-simulated-restart.md)
 
+## Save Counter
+
+The [SRAM experiment](experiments/save-counter/README.md) built a 32 KiB LoROM twice with SHA-256 `d5f6962f51c2f80dc47fdee3d397605b27ae1a5384eee2b6746a06aa4e903123`. bsnes-mercury Accuracy and Snes9x each recovered the other's first count and advanced to two. A damaged cartridge record produced blue on boot. A damaged backup with an intact record failed full-buffer verification. Reopening the prior revision restored green and the next Start produced yellow. The dual-core review ran 116 unit tests and eight isolated Save Counter boots. The default standalone exercise passed four bsnes boots. [Boundaries and alternatives](docs/decisions/0012-save-counter.md)
+
 ## Next milestone and risk register
 
 [Multi-console buying review](docs/multi-console.md) recommends MiSTER Pi Turbo first for expansion. Original hardware remains a separate qualification step.
@@ -94,5 +98,5 @@ The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check
 | Two trusted examples cannot establish a general SDK | Measure a larger C loop, stack use and frame timing before expanding the interface. |
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Review session lifetime before adding client controls. Keep the MCP prototype read-only. |
-| Prices, firmware, USB behavior and save flushing vary | Evaluate longer-lived simulated journals and save backup failures. Require separate approval for qualification. |
+| Prices, firmware, USB behavior and save flushing vary | Test interrupted backup commits across process exit and preserve independent receipts in mock storage. Require separate approval for qualification. |
 | Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

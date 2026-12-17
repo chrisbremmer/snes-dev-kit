@@ -11,6 +11,7 @@ import tempfile
 from mister_mock import BASELINE
 from verify import ROOT, verify
 from orbit_check import ROUTE
+from save_check import BASELINE as SAVE_ROM
 
 
 def run(*args, payload=None):
@@ -110,6 +111,11 @@ def review(both):
                 for key, report in [('reef', built), ('orbit', orbit)]]
             or replies[2]['result']['structuredContent'] != built['inspection']):
         raise ValueError('Unexpected MCP response')
+    saves = json.loads(run('tools/save_check.py', *(['--both'] if both else [])))
+    if (saves['sha256'] != SAVE_ROM or saves['boots'] != (8 if both else 4)
+            or saves['cores'] != (['bsnes', 'snes9x'] if both else ['bsnes'])):
+        raise ValueError('Unexpected SRAM exercise')
+    print('Save Counter verified:', saves['evidence'])
     mock = json.loads(run('tools/mister_mock.py', '--fault', 'lost-ack'))
     if (not mock['simulation'] or mock['review']['sha256'] != BASELINE
             or mock['simulated_writes'] != 1 or mock['inspection']['transfer'] != 'uncertain'

@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Added Save Counter and verified two-way emulator SRAM recovery, corruption detection and rollback using temporary synthetic backups. Rebuild the native host with `tools/setup.sh` before review.
+
 - Exercised process-exit recovery using mock storage, a single-use review and read-only inspection of the original operation.
 
 - Verified model-visible CLI tools, explicit cached skill loading and two read-only calls through a local test provider.

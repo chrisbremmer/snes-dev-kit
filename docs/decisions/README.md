@@ -23,3 +23,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0010 · Test plugin visibility, selection and execution separately](0010-plugin-routing.md)
 
 [0011 · Recover a simulated operation after worker exit](0011-simulated-restart.md)
+
+[0012 · Verify cartridge save recovery in isolation](0012-save-counter.md)

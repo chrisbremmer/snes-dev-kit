@@ -16,3 +16,18 @@ The cartridge reads the record at boot and leaves RAM unchanged until Start is p
 At CPU address $70:0000 the record stores a marker ($53), version ($01), count (1–255) and the count XOR $FF. A failed check starts the in-memory counter at zero. Incrementing 255 wraps to 1. Odd writes show red and even writes show yellow. The routine clears the marker first and restores it last. This simple check can miss corruption and provides no recovery after an interrupted write.
 
 Build the four source files with `tools.sdk.project_sources` and `tools.sdk.compile_rom`. The empty art and sound modules keep the source layout compatible with the SDK. The ROM uses only the backdrop and produces no audio. The table describes expected results. Copying a buffer between emulator instances tests the cartridge logic and says nothing about battery life, save files or flash cartridge persistence.
+
+## Reproduce the recovery test
+
+From the checkout root, run `tools/setup.sh` to build the host with SRAM support, then `python3 tools/save_check.py`. For a personal noncommercial comparison, use `tools/setup.sh --both` and `python3 tools/save_check.py --both`. The same test runs during offline review. There are no save, project or device arguments.
+
+Each direction uses four fresh emulator processes in separate empty working directories.
+
+1. Start from zero, hold Start, release and back up count 1.
+2. Restore count 1 before the first frame, observe green and advance to count 2. Back up again. Both revisions must still read back in full.
+3. Inject the invalid check byte from the table directly into a fresh core. Confirm blue and a new count of 1 on Start.
+4. Change a byte in the unused tail of the newest backup. Its four-byte game record still looks valid. Require the archive to reject it, then boot revision 1 and advance to count 2 again.
+
+With both cores, steps 2 and 4 run on the other core. Then the roles reverse. Each boot checks all 2,048 bytes and the full displayed backdrop after 100 neutral frames, four Start frames, ten more held frames and four released frames. Short and late loads must fail.
+
+The command prints the private evidence directory under `artifacts/<ROM SHA-256>/saves/`. Its `verification.json` ties the ROM, command, source and tool hashes, checkout revisions, environment, input sequence, backup receipts, SRAM hashes and 256×224 PNGs together. The database is temporary. Only synthetic data enters the workers. See the [design limits](../../docs/decisions/0012-save-counter.md).

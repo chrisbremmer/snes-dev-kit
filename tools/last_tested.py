@@ -9,10 +9,10 @@ import tempfile
 import stat
 
 if __package__:
-    from . import project_info
+    from . import project_info, replay
     from .sdk import KIT, read_file, inspect_rom
 else:
-    import project_info
+    import project_info, replay
     from sdk import KIT, read_file, inspect_rom
 
 
@@ -52,7 +52,8 @@ def _validate(root, info, record):
     sha = record["sha256"]
     rom = root / (sha + ".sfc")
     data = read_file(rom, 32768)
-    if inspect_rom(data)["sha256"] != sha:
+    inspection = inspect_rom(data)
+    if inspection["sha256"] != sha:
         raise ValueError("Last tested ROM changed")
     evidence = KIT / "artifacts" / sha / "replays" / record["run"]
     if evidence.resolve() != evidence:
@@ -62,18 +63,27 @@ def _validate(root, info, record):
         raise ValueError("Test trace changed")
     trace = json.loads(raw, object_pairs_hook=unique)
     build = trace["build"]
-    checks = [value for step in trace["trace"] for value in step["checks"].values()]
-    if (trace["passed"] is not True or not checks or any(c is not True for c in checks)
+    script = read_file(evidence / "script.json", 65536)
+    steps = replay.parse_script(script)
+    if (build["inspection"] != inspection or trace["passed"] is not True
             or build["project_id"] != info["id"] or build["sha256"] != sha
             or trace["rom_sha256"] != sha or read_file(evidence / "game.sfc", 32768) != data
-            or digest(read_file(evidence / "script.json", 65536)) != trace["script_sha256"]):
+            or digest(script) != trace["script_sha256"]
+            or not isinstance(trace["trace"], list) or len(trace["trace"]) != len(steps)):
         raise ValueError("Inconsistent playtest evidence")
-    for i, step in enumerate(trace["trace"], 1):
-        if digest(read_file(evidence / f"{i:02}.png", 262144)) != step["png_sha256"]:
-            raise ValueError("Playtest screenshot changed")
+    hashes = {}
+    checks = []
+    for i, step in enumerate(steps, 1):
+        image = digest(read_file(evidence / f"{i:02}.png", 262144))
+        row = replay.checkpoint(i, step, image, hashes)
+        if row != trace["trace"][i - 1]:
+            raise ValueError("Playtest checkpoint changed")
+        checks.extend(row["checks"].values())
+    if not checks or not all(checks):
+        raise ValueError("Missing or failed frame assertions")
     return {"sha256": sha, "artifact": str(rom), "evidence": str(evidence),
             "assertions": len(checks), "sources": build["sources"],
-            "script_sha256": trace["script_sha256"], "title": build["inspection"]["title"]}
+            "script_sha256": trace["script_sha256"], "title": inspection["title"]}
 
 
 def load(project, info):

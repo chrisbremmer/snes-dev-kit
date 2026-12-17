@@ -77,10 +77,27 @@ def parse_script(data):
     return steps
 
 
+def mask(step):
+    return sum(1 << BUTTONS.index(button) for button in step.get("buttons", []))
+
+
+def checkpoint(index, step, digest, hashes):
+    checks = {}
+    if "same_as" in step:
+        checks["same_as"] = digest == hashes[step["same_as"]]
+    if "different_from" in step:
+        checks["different_from"] = digest != hashes[step["different_from"]]
+    if "png_sha256" in step:
+        checks["png_sha256"] = digest == step["png_sha256"]
+    hashes[step["label"]] = digest
+    return dict(label=step["label"], frames=step["frames"], pad=mask(step),
+                file=f"{index:02}.png", png_sha256=digest, checks=checks)
+
+
 def capture(machine, steps, folder, trace):
     hashes = {}
     for index, step in enumerate(steps, 1):
-        pad = sum(1 << BUTTONS.index(button) for button in step.get("buttons", []))
+        pad = mask(step)
         for _ in range(step["frames"]):
             raw = machine.step(pad)
             if len(raw) < VIDEO_SIZE:
@@ -89,19 +106,10 @@ def capture(machine, steps, folder, trace):
         filename = f"{index:02}.png"
         (folder / filename).write_bytes(image)
         digest = sha(image)
-        label = step["label"]
-        hashes[label] = digest
-        checks = {}
-        if "same_as" in step:
-            checks["same_as"] = digest == hashes[step["same_as"]]
-        if "different_from" in step:
-            checks["different_from"] = digest != hashes[step["different_from"]]
-        if "png_sha256" in step:
-            checks["png_sha256"] = digest == step["png_sha256"]
-        trace.append(dict(label=label, frames=step["frames"], pad=pad,
-                          file=filename, png_sha256=digest, checks=checks))
-        if not all(checks.values()):
-            raise ValueError(f"Frame assertion failed at {label}")
+        row = checkpoint(index, step, digest, hashes)
+        trace.append(row)
+        if not all(row["checks"].values()):
+            raise ValueError(f"Frame assertion failed at {row['label']}")
 
 
 def replay(path, script, *, expected_sha256=None, require_checks=False, build_report=None):

@@ -63,16 +63,20 @@ def handler_for(game, token, hostport):
             self.send(page, 'text/html; charset=utf-8')
 
         def do_POST(self):
+            extended = self.matches('X-Pad', 'snes12')
+            size = 2 if extended else 1
             if (self.path != '/' or not self.matches('Host', hostport)
                     or not self.matches('Origin', 'http://' + hostport)
                     or not self.matches('X-Session', token)
-                    or not self.matches('Content-Length', '1')
+                    or ('X-Pad' in self.headers and not extended)
+                    or not self.matches('Content-Length', str(size))
                     or 'Transfer-Encoding' in self.headers):
                 return self.send_error(403)
-            pad = self.rfile.read(1)
-            if not pad:
+            body = self.rfile.read(size)
+            pad = int.from_bytes(body, 'little')
+            if len(body) != size or (extended and not 256 <= pad <= 4095):
                 return self.send_error(400)
-            self.send(game.step(pad[0]), 'application/octet-stream')
+            self.send(game.step(pad), 'application/octet-stream')
 
     return Handler
 

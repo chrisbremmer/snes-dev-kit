@@ -17,7 +17,7 @@ else:
     from emulation import Emulator, ROOT, VIDEO_SIZE, cores, png
     from sdk import inspect_rom, read_file
 
-BUTTONS = ("b", "y", "select", "start", "up", "down", "left", "right")
+BUTTONS = ("b", "y", "select", "start", "up", "down", "left", "right", "a", "x", "l", "r")
 CHECKS = {"same_as", "different_from", "png_sha256"}
 FIELDS = {"label", "frames", "buttons"} | CHECKS
 MAX_SCRIPT = 65536

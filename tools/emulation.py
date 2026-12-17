@@ -61,8 +61,8 @@ class Emulator:
         self._copy_sram(c.create_string_buffer(data, self._save_size), True)
 
     def step(self, mask):
-        if type(mask) is not int or not 0 <= mask <= 255:
-            raise ValueError("Expected a single controller byte")
+        if type(mask) is not int or not 0 <= mask <= 0xfff:
+            raise ValueError("Expected a 12-bit controller mask")
         self._started = True
         size = self.host.step(mask, self.buf)
         if size and (not VIDEO_SIZE <= size <= len(self.buf) or size % 4):

@@ -28,7 +28,7 @@ Save a UTF-8 JSON object like this in your own project. Replace the two argument
 
 - Supply 1–64 steps, 1–600 frames per step, at most 3,600 frames and 64 KiB total script size. Unknown fields and duplicate keys fail validation.
 - Labels start with a lowercase ASCII letter and may contain lowercase letters, digits, underscores and hyphens. Use unique labels up to 32 characters.
-- Each step holds exactly its listed buttons. Omission releases all buttons. Choose from `b`, `y`, `select`, `start`, `up`, `down`, `left`, `right`. Repeated and opposing buttons are rejected.
+- Each step holds exactly its listed buttons. Omission releases all buttons. Choose from `b`, `y`, `select`, `start`, `up`, `down`, `left`, `right`, `a`, `x`, `l`, `r`. See the [keyboard layout](gamepad.md). Repeated and opposing buttons are rejected.
 - Compare with an earlier label using either `same_as` or `different_from`. Optionally set `png_sha256` to a reviewed 64-character lowercase digest. PNG encoders can vary between environments. Review the actual frame before changing an expected hash.
 
 ## Read the result

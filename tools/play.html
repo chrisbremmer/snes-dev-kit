@@ -10,13 +10,16 @@ button{background:#ffdc80;color:#13274d;font:inherit;border:none;border-radius:6
 <main><header><strong>GAME_TITLE</strong><small>SNES / DIGEST</small></header>GAME_DETAILS
 <canvas width=256 height=224></canvas>
 <footer><button>Enter · Start / Pause</button><span>GAME_MOVEMENT</span><span>R &nbsp; Restart</span></footer>
+<p><small>Keyboard · Arrows = D-pad · Enter = Start · R = Select<br>
+Z = B · X = A · A = Y · S = X · Q = L · W = R</small></p>
 <p><label><input type="checkbox" id="controller"> Use gamepad</label> &nbsp;<small id="pad-state"></small></p></main>
 <script>
 const ctx=document.querySelector('canvas').getContext('2d'), img=ctx.createImageData(256,224);
-const keys={Enter:8,KeyR:4,ArrowUp:16,ArrowDown:32,ArrowLeft:64,ArrowRight:128};
+const keys={KeyZ:1,KeyA:2,KeyR:4,Enter:8,ArrowUp:16,ArrowDown:32,ArrowLeft:64,ArrowRight:128,
+ KeyX:256,KeyS:512,KeyQ:1024,KeyW:2048};
 let pad=0,tap=0,next=0,audio,at=0;
 function unlock(){if(!audio)audio=new AudioContext();audio.resume()}
-onkeydown=e=>{if(keys[e.code]){e.preventDefault();unlock();pad|=keys[e.code];if(!e.repeat)tap|=keys[e.code]}};
+onkeydown=e=>{if(keys[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey){e.preventDefault();unlock();pad|=keys[e.code];if(!e.repeat)tap|=keys[e.code]}};
 onkeyup=e=>pad&=~keys[e.code];
 onblur=()=>pad=tap=0;
 document.querySelector('button').onclick=e=>{e.target.blur();unlock();tap|=8};
@@ -25,7 +28,7 @@ controller.onchange=()=>{
  if(controller.checked)unlock();
  else statusLabel.textContent='';
 };
-const buttonMap=[[8,4],[9,8],[12,16],[13,32],[14,64],[15,128]];
+const buttonMap=[[0,1],[1,256],[2,2],[3,512],[4,1024],[5,2048],[8,4],[9,8],[12,16],[13,32],[14,64],[15,128]];
 function controllerMask(){
  if(!controller.checked || !document.hasFocus())return 0;
  let device;
@@ -39,7 +42,7 @@ function controllerMask(){
   statusLabel.textContent='Press a button on a standard gamepad';
   return 0;
  }
- statusLabel.textContent='D-pad · Start · Select';
+ statusLabel.textContent='D-pad · A B X Y · L R · Start · Select';
  let mask=0;
  for(const [index,bit] of buttonMap)if(device.buttons[index]?.pressed)mask|=bit;
  return mask;
@@ -47,8 +50,11 @@ function controllerMask(){
 async function render(t){
  if(document.hidden || t<next-2)return requestAnimationFrame(render);
  next=Math.max(t-20,next)+1000/60.099;
- const body=new Uint8Array([pad|tap|controllerMask()]);tap=0;
- const res=await fetch('/',{method:'POST',headers:{'X-Session':location.hash.slice(1)},body});
+ const mask=pad|tap|controllerMask();tap=0;
+ const headers={'X-Session':location.hash.slice(1)};
+ const body=new Uint8Array(mask>255 ? [mask&255,mask>>8] : [mask]);
+ if(mask>255)headers['X-Pad']='snes12';
+ const res=await fetch('/',{method:'POST',headers,body});
  if(!res.ok)throw Error('Local session expired');
  const data=await res.arrayBuffer(), pixels=new Uint16Array(data);
  if(pixels.length>=57344){

@@ -7,7 +7,7 @@
 The include emits a reset entry and polling loop in CODE. Supply three local subroutines ending in RTS. Keep the accumulator at 8 bits, indexes at 16 bits and the direct page and data bank at zero when returning. Keep the hidden accumulator high byte B zero on return and before calling song. A transfer from A to a 16-bit index can copy both bytes even in 8-bit accumulator mode. After wide arithmetic, clear the high byte in 16-bit mode before restoring the 8-bit mode.
 
 1. `init` runs once after forced-blank graphics initialization and a bounded audio upload attempt. Initialize all game state plus `beat` and `note`. The examples call it again for Select.
-2. `update` runs after the VBlank edge and automatic controller read. `held` contains the upper byte of joypad 1. `pressed` contains newly set bits. Right, Left, Down, Up, Start and Select use masks $01, $02, $04, $08, $10 and $20 respectively. These differ from the host's libretro masks.
+2. `update` runs after the VBlank edge and automatic controller read. `held` contains the upper byte of joypad 1. `pressed` contains newly set bits. Right, Left, Down, Up, Start and Select use masks $01, $02, $04, $08, $10 and $20 respectively. Y and B use $40 and $80. Read [A, X, L and R](gamepad.md#game-code) separately from $4218. These differ from the host's libretro masks.
 3. `draw` writes the current map, scroll and sprite state. Both hooks share the remaining VBlank time. No scheduler interrupts an overrun. Verify timing again after increasing work.
 
 The runtime reserves direct-page bytes 7–10 for `held`, `pressed`, `beat` and `note`. Keep game variables outside that range. The examples use bytes 0–6.

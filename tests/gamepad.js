@@ -21,7 +21,9 @@ const browser = {
   requestAnimationFrame: cb => {frame = cb;},
   AudioContext: class {resume() {}},
   fetch: async (_, req) => {
-    sent = req.body[0];
+    sent = Array.from(req.body);
+    assert.equal(req.headers['X-Session'], 'mock');
+    assert.equal(req.headers['X-Pad'], sent.length === 2 ? 'snes12' : undefined);
     return {ok: true, arrayBuffer: async () => new ArrayBuffer(0)};
   }
 };
@@ -37,19 +39,49 @@ async function test() {
   assert.equal(polls, 0);
   toggle.checked = true;
   toggle.onchange();
-  for (const [index, bit] of [[8,4],[9,8],[12,16],[13,32],[14,64],[15,128]]) {
+  for (const [index, bit] of [[0,1],[1,256],[2,2],[3,512],[4,1024],[5,2048],[8,4],[9,8],[12,16],[13,32],[14,64],[15,128]]) {
     assert.equal(read(index), bit);
     assert.equal(read(), 0);
   }
-  assert.equal(read(0, 1, 16), 0);
+  assert.equal(read(6, 7, 10, 11, 16), 0);
+  let time = 0;
+  const send = async (...expected) => {
+    await frame(time += 20);
+    assert.deepEqual(sent, expected);
+  };
+  assert.equal(read(0,1,2,3,4,5,8,9,12,13,14,15), 4095);
+  await send(255, 15);
   assert.equal(read(12, 15), 144);
   browser.onkeydown({code: 'Enter', preventDefault() {}});
   browser.onkeyup({code: 'Enter'});
-  await frame(100);
-  assert.equal(sent, 152);
-  await frame(120);
-  assert.equal(sent, 144);
+  await send(152);
+  await send(144);
+  read();
+  const down = code => browser.onkeydown({code, preventDefault() {}});
+  const up = code => browser.onkeyup({code});
+  for (const [code, bytes] of Object.entries({
+    KeyZ:[1], KeyA:[2], KeyR:[4], Enter:[8], ArrowUp:[16], ArrowDown:[32],
+    ArrowLeft:[64], ArrowRight:[128], KeyX:[0,1], KeyS:[0,2], KeyQ:[0,4], KeyW:[0,8]
+  })) {
+    down(code);
+    await send(...bytes);
+    up(code);
+    await send(0);
+  }
+  browser.onkeydown({code: 'KeyW', metaKey: true, preventDefault() {assert.fail();}});
+  await send(0);
+  read(0, 4);
+  down('ArrowRight');
+  down('KeyS');
+  up('KeyS');
+  await send(129, 6);
+  await send(129, 4);
+  read();
+  await send(128);
+  down('KeyQ');
+  browser.onblur();
   focused = false;
+  await send(0);
   assert.equal(read(9), 0);
   focused = true;
   pad.connected = false;
@@ -58,8 +90,7 @@ async function test() {
   pad.mapping = '';
   assert.equal(read(15), 0);
   browser.navigator.getGamepads = () => {throw Error('denied');};
-  await frame(140);
-  assert.equal(sent, 0);
+  await send(0);
   toggle.checked = false;
   toggle.onchange();
   assert.equal(elements['#pad-state'].textContent, '');

@@ -39,6 +39,21 @@ class PreviewTests(TestCase):
         self.assertTrue(self.request(body=b'\x80').endswith(b'frame'))
         self.game.step.assert_called_once_with(128)
 
+    def test_extended_chord(self):
+        headers = {'Content-Length': '2', 'X-Pad': 'snes12'}
+        self.assertTrue(self.request(body=b'\x81\x0d', **headers).endswith(b'frame'))
+        self.game.step.assert_called_once_with(0xd81)
+
+    def test_extended_input_guards(self):
+        for change in [{'X-Pad': None}, {'X-Pad': 'other'}, {'X-Session': None},
+                       {'Content-Length': '1'}, {'extra': 'X-Pad: snes12\r\n'},
+                       {'extra': 'Content-Length: 2\r\n'}, {'body': b'x'},
+                       {'body': b'\xff\x10'}, {'body': b'\x01\x00'}, {'Origin': None}]:
+            fields = {'X-Pad': 'snes12', 'Content-Length': '2', 'body': b'\x00\x01', **change}
+            with self.subTest(change=change):
+                self.assertTrue(self.request(**fields).startswith(b'HTTP/1.0 4'))
+        self.game.step.assert_not_called()
+
     def test_project_text_is_inert_and_rendered_once(self):
         self.game.info["project"] = {"title": "GAME_MOVEMENT <script>",
                                      "objective": "<img> DIGEST", "controls": "<input>"}
@@ -90,6 +105,6 @@ class PreviewTests(TestCase):
             Emulator('bsnes', b'x')
         with self.assertRaises(ValueError):
             png(b'')
-        for value in (True, -1, 256):
+        for value in (True, -1, 4096):
             with self.assertRaises(ValueError):
                 Emulator.step(None, value)

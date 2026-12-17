@@ -12,7 +12,7 @@ python3 tools/check_codex.py --plugin
 
 The check creates a temporary game and a temporary Codex home. It adds a local marketplace, installs the plugin, checks the cached files and enabled skill, discovers five tools and calls both project tools in an ephemeral CLI app-server thread. It runs no model turn and removes the temporary home on exit. The original `python3 tools/check_codex.py` checks the standalone bridge separately.
 
-Tested with Codex CLI 0.178.0 on Apple Silicon. Desktop activation, automatic model routing and in-place version upgrades remain unverified.
+Tested with Codex CLI 0.178.0 on Apple Silicon. Desktop activation and automatic model routing remain unverified. The [local upgrade test](../docs/plugin-upgrade.md) showed that a restart alone retained the old selection.
 
 ## Test what Codex sees
 
@@ -38,6 +38,10 @@ Review the generated files under `plugins/snes-dev-kit/` before use. The manifes
 Run `python3 tools/check_refresh.py` to rehearse a selection change inside a single disposable home. It installs a stage for Reef Run, starts a client and checks that Orbit Drop is unavailable. It closes that client, removes the temporary plugin and marketplace registration, then adds a new local stage and reinstalls the same version. A fresh client must see only Orbit Drop and reject the old ID. The script never targets a regular installation.
 
 Each newly staged launcher records the expected UUID alongside each selected folder. Replacing a folder with a different game blocks the bridge on restart. A copy retaining the UUID represents the same logical game. The checks assume trusted local paths. Old cached launchers do not acquire pins by restaging. A fresh installation and restart are required to use updated arguments. [Selection policy](../docs/decisions/0008-project-selection.md)
+
+## Rehearse an upgrade
+
+Run `python3 tools/check_upgrade.py` for the [isolated version change](../docs/plugin-upgrade.md). Changing staged files and restarting the CLI left the previous game visible in the trial. Repeating the local add and starting a fresh client exposed the replacement and rejected the old ID. Recheck access after every change. This does not revoke an existing live session.
 
 ## Authoring trial
 

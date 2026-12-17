@@ -16,7 +16,13 @@ python3 tools/reef.py play
 
 Open the printed private URL in one browser tab. **Enter** starts, pauses or resumes. **Arrow keys** swim. Collect three stars, then press **R** for the title. Click Start to enable browser audio if needed. Ctrl-C stops the server. Rebuild and relaunch after editing. The server holds the exact ROM loaded at launch. No cloud service or cartridge needed after setup.
 
-The check builds twice, compares bytes, validates the image and runs a scripted playthrough in bsnes-mercury Accuracy. Find the playable file in `build/reef.sfc` and evidence in `artifacts/<ROM SHA-256>/bsnes/`. For an optional **personal noncommercial** Snes9x comparison, use `tools/setup.sh --both` and `tools/check.sh --both`. See [verified results and limits](STATUS.md).
+The check builds twice, compares bytes, validates the image and runs a scripted playthrough in bsnes-mercury Accuracy. Find the playable file in `build/reef.sfc` and evidence in `artifacts/<ROM SHA-256>/runs/<run>/bsnes/`. For an optional **personal noncommercial** Snes9x comparison, use `tools/setup.sh --both` and `tools/check.sh --both`. See [verified results and limits](STATUS.md).
+
+## Develop and review
+
+[Create an editable starter](docs/sdk.md) with the project CLI. See [cartridge profiles](docs/cartridge.md), [asset budgets](docs/assets.md) and [optional gamepad input](docs/gamepad.md). The current starter builds a trusted 32 KiB example.
+
+For the full offline review after setup, run `python3 tools/review.py` from the root with Node available for simulated browser tests. Use `--both` only with the optional noncommercial comparator. This runs unit tests, creates and rebuilds a temporary starter, checks the demo in the emulator and compares its digest with the [read-only MCP inspector](docs/bridge.md) and [MiSTer simulation](docs/mister-mock.md). No physical devices, network connection or plugin installation required. See [Project HQ review roles](docs/decisions/0003-project-hq.md).
 
 ## Research
 

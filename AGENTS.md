@@ -16,3 +16,8 @@ Start with STATUS.md, docs/KICKOFF.md and the relevant decision records. Check G
 - No automatic deployment. A physical operation must identify the exact target and artifact, show overwrite and save risk, obtain informed authorization, serialize access and track the original operation. No replay of uncertain writes. Acknowledge receipt, transfer, programming, read-back, boot and gameplay separately.
 - Build original examples from source. Tie tests, screenshots and controller traces to the ROM SHA-256, tool versions, commands and environment. Record what ran and what remains untested. A mock or emulator result cannot qualify physical hardware.
 - Update STATUS.md and the relevant docs after milestones. Record consequential choices in docs/decisions/ with alternatives, evidence, costs and conditions for revisiting. Do not make users repeat context that belongs here.
+
+## Coordination and review
+
+- Follow [Project HQ responsibilities](docs/decisions/0003-project-hq.md). When parallel work is authorized, assign separate files and use independent reviewers for ROM evidence and trust boundaries. Never treat a role definition as additional permissions.
+- Run targeted tests, then `python3 tools/review.py` for baseline integration when setup is available. Record unavailable checks. Do not silently update golden hashes. Keep new game projects outside this checkout.

@@ -5,3 +5,6 @@
 - Compared hardware budgets, deployment paths, saves, toolchains, licensing and client options.
 - Built Reef Run with generated tiles, scrolling, animated swimming, three pickups, pause, restart and original SPC700 audio.
 - Verified repeat builds, controller response, victory captures and PCM output on two local emulator cores. Added an input-only browser preview.
+- Added project creation, tool diagnostics, content-addressed builds, LoROM inspection and asset budget checks.
+- Added simulated browser gamepad tests, an in-memory MiSTer transfer model and a read-only MCP experiment.
+- Added independent review roles and an offline review command. Preserve per-run evidence and promote the playable demo only after emulator checks.

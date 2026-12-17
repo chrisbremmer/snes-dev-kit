@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**First playable verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Starter SDK and first playable verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -8,7 +8,7 @@ Game source at cd9c992, test harness at 1dae9c1. macOS 27.2.1 arm64, Apple clang
 
 - SHA-256 `bd4780741c23f0f3eb2283e03236782cf8d5b463404cac3ac1952fd6d904b6c4`
 - Headerless NTSC LoROM, 32,768 bytes, ROM only, no SRAM. Header title, mapping, size, cartridge type, reset range ($8000), checksum ($2791) and complement checked. Structural checks are specific to this example.
-- Run `tools/check.sh --both` after setup. Inspect private `artifacts/<sha256>/<core>/` for the ROM, PNGs, game.wav and trace.json. Each trace records frame counts per mask, leftmost bright red pixel, capture hashes, audio peak, environment, tool versions and binary hashes. Repeat runs replace the same digest/core evidence. The command sequence is in tools/check.sh.
+- Run `tools/check.sh --both` after setup. Inspect private `artifacts/<sha256>/runs/<run>/<core>/` for the ROM, PNGs, game.wav and trace.json. Each trace records frame counts per mask, leftmost bright red pixel, capture hashes, audio peak, environment, tool versions and binary hashes. Each successful verification retains its own directory and verification.json. The trace records the original staging command. To replay, use `python3 tools/reef.py test bsnes --rom PATH/TO/ARCHIVED/reef.sfc`. Manual tests get a separate directory under manual/.
 - The 16 captured scenes per core and WAVs matched their respective fresh runs. The two cores displayed YOU WIN with the same PNG SHA-256 `edcce9ad3109ffdb8464e5307a107e4aae17716fd84d9cdd463e51f9dce8a827`. Review pixel changes and PNG encoder differences before updating this baseline.
 
 | Core | Idle x | Right 20 frames | Release 10 | Paused + Right | Win | Select then idle | PCM absolute peak |
@@ -18,16 +18,22 @@ Game source at cd9c992, test harness at 1dae9c1. macOS 27.2.1 arm64, Apple clang
 
 Independent replay confirmed movement, pause, resume and reset. Live Codex browser verified Start and Right on the audio build. A silent early SPC branch error and the initial Mercury frame-size rejection are resolved. Nonzero PCM tests signal presence only. Audio fidelity, browser latency, power-on variability, PAL, physical compatibility, persistent saves and deployment remain unqualified.
 
+## SDK checkpoint
+
+Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 28 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
+
+[SDK](docs/sdk.md) supports doctor, new, build and inspect. [Asset checks](docs/assets.md) count 173 of 256 starter background tiles. [Review](docs/decisions/0003-project-hq.md) added missing target checks, strict JSON, bounded image handling and checks for archived ROM and media corruption. A failed emulator pass leaves the previous playable build in place. The full review runs client checks after emulator promotion. Archives are local files, not tamper-proof storage. Timeouts target direct children only. Use trusted sources and stable local folders.
+
 ## Next milestone and risk register
 
 [Multi-console buying review](docs/multi-console.md) recommends MiSTER Pi Turbo first for expansion. Original hardware remains a separate qualification step.
 
-[First hardware bench](docs/first-bench.md) priced for HDMI. Standard LoROM matches the tagged FXPAK firmware by inspection. Rev D USB remains experimental. No purchases or physical tests.
+[First hardware bench](docs/first-bench.md) priced for HDMI. Standard LoROM matches the tagged FXPAK firmware by inspection. Rev D USB remains experimental. No physical qualification.
 
 | Risk | Next gate |
 |---|---|
-| A single trusted example cannot establish a general SDK | Add a project generator, doctor, resource reporting and immutable build history. Compare C gameplay against this trace. |
+| A single trusted example cannot establish a general SDK | Test a second independent starter, linker-derived usage reports and a C gameplay experiment against this trace. |
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
-| Browser session and untrusted metadata could expose local controls | Keep preview input-only. Test authorization and path boundaries before MCP integration. |
-| Prices, firmware, USB behavior and save flushing vary | Buy nothing now. Model failures and recovery first. Require separate approval for qualification. |
+| Browser session and untrusted metadata could expose local controls | Keep preview input-only. Test preview authorization and cross-origin rejection before adding client controls. Keep the MCP prototype read-only. |
+| Prices, firmware, USB behavior and save flushing vary | Extend recovery tests across process restarts with simulated storage. Require separate approval for qualification. |
 | Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

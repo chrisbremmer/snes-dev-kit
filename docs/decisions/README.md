@@ -5,3 +5,5 @@
 For each consequential decision, add a numbered Markdown file with its date, status, context, considered options, supporting sources or test results, decision, tradeoffs and conditions for revisiting. Keep provisional recommendations distinguishable from accepted decisions.
 
 [0002 · First local build and play loop](0002-local-loop.md)
+
+[0003 · Project HQ and independent review](0003-project-hq.md)

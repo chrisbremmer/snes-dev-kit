@@ -9,7 +9,8 @@ button{background:#ffdc80;color:#13274d;font:inherit;border:none;border-radius:6
 </style>
 <main><header><strong>Reef Run</strong><small>SNES / DIGEST</small></header>
 <canvas width=256 height=224></canvas>
-<footer><button>Enter · Start / Pause</button><span>↑ ↓ ← → &nbsp; Swim</span><span>R &nbsp; Restart</span></footer></main>
+<footer><button>Enter · Start / Pause</button><span>↑ ↓ ← → &nbsp; Swim</span><span>R &nbsp; Restart</span></footer>
+<p><label><input type="checkbox" id="controller"> Use gamepad</label> &nbsp;<small id="pad-state"></small></p></main>
 <script>
 const ctx=document.querySelector('canvas').getContext('2d'), img=ctx.createImageData(256,224);
 const keys={Enter:8,KeyR:4,ArrowUp:16,ArrowDown:32,ArrowLeft:64,ArrowRight:128};
@@ -19,10 +20,34 @@ onkeydown=e=>{if(keys[e.code]){e.preventDefault();unlock();pad|=keys[e.code];if(
 onkeyup=e=>pad&=~keys[e.code];
 onblur=()=>pad=tap=0;
 document.querySelector('button').onclick=e=>{e.target.blur();unlock();tap|=8};
+const controller=document.querySelector('#controller'), statusLabel=document.querySelector('#pad-state');
+controller.onchange=()=>{
+ if(controller.checked)unlock();
+ else statusLabel.textContent='';
+};
+const buttonMap=[[8,4],[9,8],[12,16],[13,32],[14,64],[15,128]];
+function controllerMask(){
+ if(!controller.checked || !document.hasFocus())return 0;
+ let device;
+ try{
+  device=Array.from(navigator.getGamepads()).find(p=>p?.connected && p.mapping==='standard');
+ }catch{
+  statusLabel.textContent='Gamepad access unavailable';
+  return 0;
+ }
+ if(!device){
+  statusLabel.textContent='Press a button on a standard gamepad';
+  return 0;
+ }
+ statusLabel.textContent='D-pad · Start · Select';
+ let mask=0;
+ for(const [index,bit] of buttonMap)if(device.buttons[index]?.pressed)mask|=bit;
+ return mask;
+}
 async function render(t){
  if(document.hidden || t<next-2)return requestAnimationFrame(render);
  next=Math.max(t-20,next)+1000/60.099;
- const body=new Uint8Array([pad|tap]);tap=0;
+ const body=new Uint8Array([pad|tap|controllerMask()]);tap=0;
  const res=await fetch('/',{method:'POST',headers:{'X-Session':location.hash.slice(1)},body});
  if(!res.ok)throw Error('Local session expired');
  const data=await res.arrayBuffer(), pixels=new Uint16Array(data);

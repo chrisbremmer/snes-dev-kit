@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Exercised process-exit recovery using mock storage, a single-use review and read-only inspection of the original operation.
+
 - Verified model-visible CLI tools, explicit cached skill loading and two read-only calls through a local test provider.
 
 - Pinned staged project UUIDs across bridge restarts and tested same-version plugin reselection in a disposable home.

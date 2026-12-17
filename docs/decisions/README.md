@@ -21,3 +21,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0009 · Stage a private Codex plugin](0009-local-plugin.md)
 
 [0010 · Test plugin visibility, selection and execution separately](0010-plugin-routing.md)
+
+[0011 · Recover a simulated operation after worker exit](0011-simulated-restart.md)

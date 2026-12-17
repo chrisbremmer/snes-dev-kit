@@ -29,3 +29,26 @@ Recovery takes the original operation ID. It checks the same target and reads th
 ## Limits
 
 The lock, files and journal live for one simulated slot in one process. The model assumes a trusted caller and mock target labels. It cannot establish identity across reconnects, recover after process exit, authorize a physical write or prove filesystem durability. A real adapter would need durable records, exclusive access, explicit human approval, verified save protections and separate permission for device testing. Never use these scripted approvals for real devices.
+
+## Process restart exercise
+
+The separate [restart simulator](../tools/restart_mock.py) uses two temporary SQLite databases for a mock slot and operation journal. It creates its own private directory and does not accept a destination path. No device or real save data is involved.
+
+```sh
+python3 tools/restart_mock.py --fault lost-ack
+python3 tools/restart_mock.py --project ../my-game --fault partial
+python3 -m unittest discover -s tests -p 'test_restart*.py'
+```
+
+The default input is the reviewed Reef Run build. The optional project input uses the **last passing ROM** and retained replay evidence, even if current source has changed. It reads that ROM into memory and verifies its digest before starting the exercise. No game code is run.
+
+| Scenario | Writer exit | Simulated writes | Transfer | Read-back |
+|---|---:|---:|---|---|
+| none | 0 | 1 | acknowledged | match |
+| before | 73 | 0 | uncertain | missing |
+| partial | 73 | 1 | uncertain | mismatch |
+| lost-ack | 73 | 1 | uncertain | match |
+
+Exit 73 is an intentional abrupt exit of a disposable worker. The parent exits successfully if it observes the expected scenario, including a simulated failure. Unlike the in-memory model’s pre-transfer rejection, the restart exercise’s before case loses the writer after it records uncertainty. Never treat the parent exit code as a transfer result.
+
+The simulated approval is consumed before preflight. A save conflict, changed target, changed artifact or existing destination blocks transfer. A single operation can never be submitted twice. A separate process inspects only the original operation through read-only connections. The parent checks the read-back again. Temporary databases disappear after the exercise. See [design limits](decisions/0011-simulated-restart.md).

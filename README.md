@@ -18,7 +18,7 @@ Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 
 | Build and edit | Generate either starter, edit its source, build twice and compare ROM bytes and linker budgets. Successful builds keep their SHA-256 filenames. |
 | Play and test | Both games passed scripted input, screen and audio checks on bsnes-mercury Accuracy and Snes9x. The browser preview supports keyboard input. Gamepad tests used simulated controllers. |
 | Codex and MCP | A repository skill guides local authoring. The read-only MCP bridge lists explicitly selected projects and checks their last passing builds. A [local plugin prototype](plugin/README.md) passed a temporary Codex CLI install. Desktop activation remains untested. |
-| Hardware | MiSTer transfer and recovery tests run in memory. Physical deployment, cartridge boot and save persistence remain unverified. |
+| Hardware | MiSTer transfer tests use [simulated storage](docs/mister-mock.md#process-restart-exercise) and exercise recovery after worker crashes. Physical deployment, cartridge boot and save persistence remain unverified. |
 
 **Latest experiment** · [Orbit Drop movement in C](experiments/orbit-c/README.md) matched the assembly version’s video across 492 steps on each emulator. It used ten more bytes. [Assembly remains the default](docs/decisions/0005-c-movement.md). The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
 

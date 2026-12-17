@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**Local plugin discovery and read-only calls verified with Codex CLI.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Codex plugin checks and simulated transfer recovery passed.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -33,7 +33,7 @@ Counts in bytes from ld65 maps. The SDK compares both maps’ usage and ROM byte
 
 ## SDK checkpoint
 
-Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 74 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
+Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 108 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
 
 [SDK](docs/sdk.md) supports doctor, new, build, inspect, test, play, status and reopen. [Asset checks](docs/assets.md) count 173 of 256 starter background tiles. [Review](docs/decisions/0003-project-hq.md) added missing target checks, strict JSON, bounded image handling and checks for archived ROM and media corruption. A failed emulator pass leaves the previous playable build in place. The full review runs client checks after emulator promotion. Archives are local files, not tamper-proof storage. Timeouts target direct children only. Use trusted sources and stable local folders.
 
@@ -79,6 +79,10 @@ Codex CLI 0.178.0 passed `python3 tools/check_refresh.py`. The same disposable h
 
 The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check_routing.py` verified the installed skill name and all five tools in the plain-turn request, two scripted tool round trips and the cached instructions in a separate explicit turn. An independent agent also selected list_projects and inspect_project through a temporary relay using the plain question “Which of my SNES games are available, and have they changed since testing?” It correctly reported the untested project's unknown change status. [Trial design and limitations](docs/decisions/0010-plugin-routing.md)
 
+## Mock transfer restart
+
+[Restart exercises](docs/mister-mock.md#process-restart-exercise) passed with a disposable mock journal and target. The reviewed Reef Run ROM produced the expected read-back in four scenarios. Dusk Drop’s last passing ROM also matched after a lost acknowledgment with one simulated write. Transfer remained uncertain. No target was discovered, no real save was read and no hardware was exercised. [Decision](docs/decisions/0011-simulated-restart.md)
+
 ## Next milestone and risk register
 
 [Multi-console buying review](docs/multi-console.md) recommends MiSTER Pi Turbo first for expansion. Original hardware remains a separate qualification step.
@@ -90,5 +94,5 @@ The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check
 | Two trusted examples cannot establish a general SDK | Measure a larger C loop, stack use and frame timing before expanding the interface. |
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Review session lifetime before adding client controls. Keep the MCP prototype read-only. |
-| Prices, firmware, USB behavior and save flushing vary | Extend recovery tests across process restarts with simulated storage. Require separate approval for qualification. |
+| Prices, firmware, USB behavior and save flushing vary | Evaluate longer-lived simulated journals and save backup failures. Require separate approval for qualification. |
 | Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

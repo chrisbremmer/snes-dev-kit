@@ -6,6 +6,10 @@ Evidence reviewed 2026-12-17. The [starter CLI](sdk.md), native host, preview, [
 
 The installed ModRetro Chromatic plugin's public listing describes editable GB Studio projects, build, playtest, streaming and compatible cartridge flashing. Borrow the short iteration loop and distinct confirmation step. No dependency on its internals, activation, assets, device protocol or support for SNES is implied.
 
+## Local authoring
+
+The repository includes a [starter skill](../.agents/skills/snes-starter/SKILL.md). In a session where it is available, try “Use $snes-starter to create a disposable Orbit game under build/, change the capsule colors and show me the result.” The skill passed structural validation. Automatic discovery and invocation in a fresh client remain untested. The [bridge](bridge.md) exposes catalog and structural inspection only. The CLI handles project creation and trusted builds.
+
 ## Proposed interfaces
 
 1. Put project creation, doctor, build, inspect, test and preview in one offline SDK behind a CLI. Create new games in separate owner-selected folders. Return versioned JSON diagnostics, resource usage, an artifact ID derived from SHA-256, tool revisions and relative capture paths. Keep immutable successful builds. A failed candidate must leave the last known good build available.

@@ -7,3 +7,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0002 · First local build and play loop](0002-local-loop.md)
 
 [0003 · Project HQ and independent review](0003-project-hq.md)
+
+[0004 · Self-contained starter snapshots](0004-starter-snapshots.md)

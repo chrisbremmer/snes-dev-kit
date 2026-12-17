@@ -20,9 +20,9 @@ The check builds twice, compares bytes, validates the image and runs a scripted 
 
 ## Develop and review
 
-[Create an editable starter](docs/sdk.md) with the project CLI. See [cartridge profiles](docs/cartridge.md), [asset budgets](docs/assets.md) and [optional gamepad input](docs/gamepad.md). Both starters use trusted source. After the full review, run `python3 tools/preview.py build/orbit.sfc` and use Left and Right to catch three falling capsules. Enter starts or pauses. R resets.
+[Create an editable starter](docs/sdk.md) with the project CLI or follow the [Codex starter skill](.agents/skills/snes-starter/SKILL.md). Each project includes its own [runtime](docs/runtime.md) and graphics encoder. See [cartridge profiles](docs/cartridge.md), [asset budgets](docs/assets.md) and [optional gamepad input](docs/gamepad.md). Both starters use trusted source. After the full review, run `python3 tools/preview.py build/orbit.sfc` and use Left and Right to catch three falling capsules. Enter starts or pauses. R resets.
 
-For the full offline review after setup, run `python3 tools/review.py` from the root with Node available for simulated browser tests. Use `--both` only with the optional noncommercial comparator. This runs unit tests, creates and rebuilds both temporary starters, checks [Orbit Drop’s win and loss](docs/orbit-check.md) and Reef Run’s playthrough, and compares Reef Run’s digest with the [read-only MCP inspector](docs/bridge.md) and [MiSTer simulation](docs/mister-mock.md). No physical devices, network connection or plugin installation required. See [Project HQ review roles](docs/decisions/0003-project-hq.md).
+For the full offline review after setup, run `python3 tools/review.py` from the root with Node available for simulated browser tests. Use `--both` only with the optional noncommercial comparator. This runs unit tests, creates and rebuilds both temporary starters, checks [Orbit Drop’s win and loss](docs/orbit-check.md) and Reef Run’s playthrough, and compares both digests with the [read-only MCP inspectors](docs/bridge.md). Reef Run also exercises [simulated MiSTer recovery](docs/mister-mock.md). No physical devices, network connection or plugin installation required. See [Project HQ review roles](docs/decisions/0003-project-hq.md).
 
 ## Research
 

@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**Two generated starters verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Shared starter framework verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -33,9 +33,15 @@ Counts in bytes from ld65 maps. The SDK compares both maps’ usage and ROM byte
 
 ## SDK checkpoint
 
-Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 38 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
+Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 45 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
 
 [SDK](docs/sdk.md) supports doctor, new, build and inspect. [Asset checks](docs/assets.md) count 173 of 256 starter background tiles. [Review](docs/decisions/0003-project-hq.md) added missing target checks, strict JSON, bounded image handling and checks for archived ROM and media corruption. A failed emulator pass leaves the previous playable build in place. The full review runs client checks after emulator promotion. Archives are local files, not tamper-proof storage. Timeouts target direct children only. Use trusted sources and stable local folders.
+
+## Shared framework milestone
+
+[Starter snapshots](docs/decisions/0004-starter-snapshots.md) now include the shared runtime and graphics encoder. Both games matched the hashes above across four-file legacy sources at 040abb5, in-tree builds and generated six-file projects. Both cores replayed both games. The read-only MCP catalog and both inspections matched the SDK. A game manifest records only that game’s checks. The full review separately checks client and mock behavior.
+
+The [Codex skill](.agents/skills/snes-starter/SKILL.md) passed structural validation. Fresh-session invocation and plugin installation remain untested.
 
 ## Next milestone and risk register
 
@@ -45,7 +51,7 @@ Run `python3 tools/review.py --both` with the optional second core installed. On
 
 | Risk | Next gate |
 |---|---|
-| Two trusted examples cannot establish a general SDK | Factor shared starter code without changing either ROM and compare a C gameplay experiment. |
+| Two trusted examples cannot establish a general SDK | Compare a C gameplay experiment against the shared assembly runtime for size, tooling, timing and licensing. |
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Review session lifetime before adding client controls. Keep the MCP prototype read-only. |
 | Prices, firmware, USB behavior and save flushing vary | Extend recovery tests across process restarts with simulated storage. Require separate approval for qualification. |

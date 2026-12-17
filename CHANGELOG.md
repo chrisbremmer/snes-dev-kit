@@ -2,6 +2,9 @@
 
 ## 2026-12-17 · Unreleased
 
+- Shared runtime and graphics code across both starters while retaining exact ROM hashes and legacy builds.
+- Added a local Codex authoring skill, read-only starter catalog and Orbit Drop inspection. Cross-checked both games against emulator evidence.
+
 - Compared hardware budgets, deployment paths, saves, toolchains, licensing and client options.
 - Built Reef Run with generated tiles, scrolling, animated swimming, three pickups, pause, restart and original SPC700 audio.
 - Verified repeat builds, controller response, victory captures and PCM output on two local emulator cores. Added an input-only browser preview.

@@ -9,10 +9,10 @@ See [results and unresolved risks](STATUS.md). No physical qualification or rele
 
 ## After the first build
 
-3. **Local development tools (in progress).** [Starter CLI](docs/sdk.md) and reviewed demo builds work. Two starters now use linker budgets and a shared preview. Next extract common game utilities without changing either cartridge. Scope includes project generator, environment diagnostics, deterministic builds, bounded asset conversion, ROM inspection, resource reports and retention of good builds.
-4. **AI clients.** [Read-only stdio prototype](docs/bridge.md) tested. Remaining scope includes a shared CLI and MCP implementation, Codex plugin and scoped skills, interactive previews, automated playtests, captures and debugger support where verified.
+3. **Local development tools (in progress).** [Starter CLI](docs/sdk.md) and reviewed demo builds work. Two starters now use linker budgets, a shared preview and editable runtime snapshots. Scope includes project generator, environment diagnostics, deterministic builds, bounded asset conversion, ROM inspection, resource reports and retention of good builds.
+4. **AI clients.** [Read-only stdio catalog and two inspectors](docs/bridge.md) tested. [Project skill](docs/clients.md) structurally validated. Remaining scope includes a shared CLI and MCP implementation, Codex plugin and scoped skills, interactive previews, automated playtests, captures and debugger support where verified.
 5. **Hardware adapters.** [In-memory SD simulation](docs/mister-mock.md) tested. Remaining scope includes documented transports, explicit target selection, review, save precautions, protected deployment and original-operation recovery. Test with mocks. Request separate authorization for any physical qualification.
-6. **Reusable framework.** Build game systems and examples from demonstrated needs. Test graphics and audio budgets and compatibility. Keep advanced low-level access.
+6. **Reusable framework.** [Shared assembly runtime](docs/runtime.md) and graphics encoder verified in both games. Next compare a small C gameplay routine with the assembly baseline. Test graphics and audio budgets and compatibility. Keep advanced low-level access.
 7. **Distribution.** Select branding and license with the owner, review dependencies and notices, then prepare releases, tutorials, CI, community documentation and an optional desktop integration.
 
 Revisit the sequence when technical evidence warrants it. Hardware availability must never block independent work on the software.

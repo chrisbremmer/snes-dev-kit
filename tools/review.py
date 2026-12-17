@@ -115,6 +115,12 @@ def review(both):
             or mock['simulated_writes'] != 1 or mock['inspection']['transfer'] != 'uncertain'
             or mock['inspection']['readback'] != 'match'):
         raise ValueError('Unexpected simulated recovery')
+    restart = json.loads(run('tools/restart_mock.py', '--fault', 'lost-ack'))
+    if (restart['simulation'] is not True or restart['writer_exit'] != 73
+            or restart['inspection']['review']['sha256'] != BASELINE
+            or restart['simulated_writes'] != 1 or restart['inspection']['transfer'] != 'uncertain'
+            or restart['inspection']['readback'] != 'match'):
+        raise ValueError('Unexpected simulated restart')
     print('Reef Run starter, emulator, MCP and simulated read-back agree:', BASELINE)
 
 

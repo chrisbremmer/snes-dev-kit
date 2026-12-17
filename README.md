@@ -1,45 +1,88 @@
 # SNES Dev Kit
 
-A working name for an independent public project in development. The goal is to go from a new idea to a playable, original Super Nintendo or Super Famicom homebrew game with a reproducible local build, a controllable emulator and an optional path to compatible hardware.
+Build original Super Nintendo and Super Famicom games from source, test them in an emulator and play them in your browser. The kit runs locally on Apple Silicon Macs. You can use the command line on its own or follow the [Codex starter workflow](docs/clients.md).
 
-**Two playable starters on Apple Silicon** · [Reef Run](examples/README.md) and [Orbit Drop](examples/orbit/README.md) are original 32 KiB SNES games. Source is public for inspection. No distribution license or packaged release yet.
+**Working prototype** · [Verified results](STATUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-## Play locally
+| [Reef Run](examples/README.md) | [Orbit Drop](examples/orbit/README.md) |
+|:---:|:---:|
+| ![A red fish swimming toward a gold star above the reef](docs/screenshots/reef-right.png) | ![A ship lining up with a falling capsule beside a ringed planet](docs/screenshots/orbit-right.png) |
+| Swim through the reef and collect three stars. | Catch three capsules. One miss ends the run. |
 
-Start in a trusted checkout on an Apple Silicon Mac with Git, Apple clang, make and Python 3.9+ available. First setup needs GitHub access. Review [dependency terms](docs/software.md) before use. Setup fetches fixed Git commits, checks commit IDs and object integrity, then builds under ignored local directories. It does not verify publisher signatures. Use fresh dependency directories for a clean build.
+Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 32 KiB games. [See title screens, gameplay, victories and capture details](docs/screenshots/README.md).
+
+## Where the project stands
+
+| Area | Current state |
+|---|---|
+| Build and edit | Generate either starter, edit its source, build twice and compare ROM bytes and linker budgets. Successful builds keep their SHA-256 filenames. |
+| Play and test | Both games passed scripted input, screen and audio checks on bsnes-mercury Accuracy and Snes9x. The browser preview supports keyboard input. Gamepad tests used simulated controllers. |
+| Codex and MCP | A repository skill guides local authoring. The read-only MCP prototype lists starters and inspects the two reference builds. No packaged plugin yet. |
+| Hardware | MiSTer transfer and recovery tests run in memory. Physical deployment, cartridge boot and save persistence remain unverified. |
+
+**Next up** is comparing a small C gameplay routine with the shared assembly runtime for code size, timing, tooling and licensing. The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
+
+## Play your first game
+
+The tested setup uses an **Apple Silicon Mac** with Git, Apple Clang, Make and Python 3.9 or newer. First setup needs GitHub access. It fetches pinned cc65 and emulator revisions, checks Git objects and builds inside the checkout. Review the [dependency terms](docs/software.md) before setup. Use trusted source only.
 
 ```sh
+git clone https://github.com/chrisbremmer/snes-dev-kit.git
+cd snes-dev-kit
 tools/setup.sh
 tools/check.sh
 python3 tools/reef.py play
 ```
 
-Open the printed private URL in one browser tab. **Enter** starts, pauses or resumes. **Arrow keys** swim. Collect three stars, then press **R** for the title. Click Start to enable browser audio if needed. Ctrl-C stops the server. Rebuild and relaunch after editing. The server holds the exact ROM loaded at launch. No cloud service or cartridge needed after setup.
+The check builds Reef Run twice, validates the ROM and plays through it in bsnes. Open the private local URL printed by the last command. Click **Start** if the browser needs a gesture to enable audio.
 
-The check builds twice, compares bytes, validates the image and runs a scripted playthrough in bsnes-mercury Accuracy. Find the playable file in `build/reef.sfc` and evidence in `artifacts/<ROM SHA-256>/runs/<run>/bsnes/`. For an optional **personal noncommercial** Snes9x comparison, use `tools/setup.sh --both` and `tools/check.sh --both`. See [verified results and limits](STATUS.md).
+| Key | Reef Run | Orbit Drop |
+|---|---|---|
+| Enter | Start, pause or resume | Start, pause or resume |
+| Arrow keys | Swim in any direction | Steer left or right |
+| R | Return to title | Return to title |
 
-## Develop and review
+Press **Ctrl-C** in the terminal to stop the preview. Relaunch after rebuilding to load the new ROM.
 
-[Create an editable starter](docs/sdk.md) with the project CLI or follow the [Codex starter skill](.agents/skills/snes-starter/SKILL.md). Each project includes its own [runtime](docs/runtime.md) and graphics encoder. See [cartridge profiles](docs/cartridge.md), [asset budgets](docs/assets.md) and [optional gamepad input](docs/gamepad.md). Both starters use trusted source. After the full review, run `python3 tools/preview.py build/orbit.sfc` and use Left and Right to catch three falling capsules. Enter starts or pauses. R resets.
+### Try Orbit Drop and run the full checks
 
-For the full offline review after setup, run `python3 tools/review.py` from the root with Node available for simulated browser tests. Use `--both` only with the optional noncommercial comparator. This runs unit tests, creates and rebuilds both temporary starters, checks [Orbit Drop’s win and loss](docs/orbit-check.md) and Reef Run’s playthrough, and compares both digests with the [read-only MCP inspectors](docs/bridge.md). Reef Run also exercises [simulated MiSTer recovery](docs/mister-mock.md). No physical devices, network connection or plugin installation required. See [Project HQ review roles](docs/decisions/0003-project-hq.md).
+With Node.js installed for the simulated browser tests, run these commands from the same checkout after setup.
 
-## Research
+```sh
+python3 tools/review.py
+python3 tools/preview.py build/orbit.sfc
+```
 
-- [Multi-console shopping list](docs/multi-console.md) and [original SNES qualification bench](docs/first-bench.md)
-- [Hardware, US costs, USB, SD, standalone cartridges and saves](docs/hardware.md)
-- [Toolchains, consoles, asset and audio pipelines, emulators and licensing](docs/software.md)
-- [SDK, Codex, MCP, preview security and library boundaries](docs/clients.md)
-- [Local changes](CHANGELOG.md)
+The offline review generates both projects, tests gameplay, compares the MCP reports with the builds and exercises simulated MiSTer recovery. Find the ROMs in `build/` and the frame captures, input traces and verification reports under `artifacts/<ROM SHA-256>/runs/<run>/`. For an optional **personal noncommercial** Snes9x comparison, run `tools/setup.sh --both` followed by `python3 tools/review.py --both`.
 
-## Start here
+## Make your own game
 
-- [First session brief](docs/KICKOFF.md) covers the research questions, prototype and evidence to deliver.
-- [Current status](STATUS.md) records the last verified result, remaining risks and next step.
-- [Roadmap](ROADMAP.md) separates the first playable milestone from longer-term features.
-- [Decision log](docs/decisions/README.md) records choices and the evidence behind them.
-- [Working agreements](AGENTS.md) cover repo boundaries, safety, licensing and testing.
+From the kit root, choose a fresh sibling directory and either `reef` or `orbit`. The build executes project code, so only build projects you trust.
 
-Use **Project HQ** for coordination. Keep product decisions and repeatable instructions in this repository so later sessions can pick up a task independently. Future standalone games belong in their own repositories. The tooling should work locally with or without an AI client.
+```sh
+python3 tools/sdk.py doctor
+python3 tools/sdk.py new ../my-game --template reef
+python3 tools/sdk.py build ../my-game
+```
 
-This project is independent of Nintendo, OpenAI and ModRetro.
+Copy the exact `artifact` path from the build JSON into the preview command in place of `PATH_TO_ROM`.
+
+```sh
+python3 tools/preview.py "PATH_TO_ROM"
+```
+
+Change movement or scoring in `game.s`, draw sprites in `art.py` or edit the melody in `sound.inc`. Rebuild and preview the new artifact. Each starter includes editable copies of the runtime and graphics encoder. The bundled replays cover the original games. Changed rules need their own gameplay checks.
+
+## Explore the repository
+
+| If you want to… | Start here |
+|---|---|
+| Understand the build | [SDK commands](docs/sdk.md) · [ROM inspection](docs/cartridge.md) · [Cartridge runtime](docs/runtime.md) |
+| Edit graphics or controls | [Asset budgets](docs/assets.md) · [Gamepad support](docs/gamepad.md) · [Orbit Drop replay](docs/orbit-check.md) |
+| Connect an AI client | [Codex skill](.agents/skills/snes-starter/SKILL.md) · [MCP tools](docs/bridge.md) · [Client boundaries](docs/clients.md) |
+| Evaluate hardware | [Multi-console options](docs/multi-console.md) · [Original SNES bench](docs/first-bench.md) · [USB, SD and saves](docs/hardware.md) · [MiSTer simulation](docs/mister-mock.md) |
+| Follow development | [Project brief](docs/KICKOFF.md) · [Decisions](docs/decisions/README.md) · [Working agreements](AGENTS.md) |
+
+## Project and licensing
+
+SNES Dev Kit is a working name. The source is public for inspection. No project license or packaged release has been issued. [Third-party tools and emulators](docs/software.md) have their own terms. This independent project is unaffiliated with Nintendo, OpenAI and ModRetro.

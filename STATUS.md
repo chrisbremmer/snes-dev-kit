@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**Synthetic save recovery passed across two emulators.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**All 12 controller inputs and synthetic save recovery passed across two emulators.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -82,6 +82,10 @@ The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check
 ## Mock transfer restart
 
 [Restart exercises](docs/mister-mock.md#process-restart-exercise) passed with a disposable mock journal and target. The reviewed Reef Run ROM produced the expected read-back in four scenarios. Dusk Drop’s last passing ROM also matched after a lost acknowledgment with one simulated write. Transfer remained uncertain. No target was discovered, no real save was read and no hardware was exercised. [Decision](docs/decisions/0011-simulated-restart.md)
+
+## Controller input
+
+[Pad Check](experiments/pad-check/README.md) ROM SHA-256 `ca7890bacc836916f1992cad339f5b9397a7ce922176c2862f59fa059f2f718f` produced identical traces and 15 matching PNGs per core across idle, 12 single buttons, a six-button chord and release. The archived script passed 14 visual assertions in bsnes. The full review passed 143 tests and simulated browser controls. [Keyboard layout and game code](docs/gamepad.md) cover the new inputs. Existing starter behavior and ROM digests remain unchanged. No physical controller was used.
 
 ## Save Counter
 

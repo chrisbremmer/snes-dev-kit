@@ -11,6 +11,7 @@ import tempfile
 from mister_mock import BASELINE
 from verify import ROOT, verify
 from orbit_check import ROUTE
+from pad_check import BASELINE as PAD_ROM
 from save_check import BASELINE as SAVE_ROM
 
 
@@ -111,6 +112,11 @@ def review(both):
                 for key, report in [('reef', built), ('orbit', orbit)]]
             or replies[2]['result']['structuredContent'] != built['inspection']):
         raise ValueError('Unexpected MCP response')
+    for core in (['bsnes', 'snes9x'] if both else ['bsnes']):
+        pad = json.loads(run('tools/pad_check.py', core))
+        if pad['sha256'] != PAD_ROM or pad['core'] != core or pad['captures'] != 15:
+            raise ValueError('Unexpected controller evidence')
+        print('Pad Check verified:', pad['evidence'])
     saves = json.loads(run('tools/save_check.py', *(['--both'] if both else [])))
     if (saves['sha256'] != SAVE_ROM or saves['boots'] != (8 if both else 4)
             or saves['cores'] != (['bsnes', 'snes9x'] if both else ['bsnes'])):

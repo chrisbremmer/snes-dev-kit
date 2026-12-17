@@ -16,7 +16,7 @@ Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 
 | Area | Current state |
 |---|---|
 | Build and edit | Generate either starter, edit its source, build twice and compare ROM bytes and linker budgets. Successful builds keep their SHA-256 filenames. |
-| Play and test | Both games passed scripted input, screen and audio checks on bsnes-mercury Accuracy and Snes9x. The browser preview supports keyboard input. Gamepad tests used simulated controllers. |
+| Play and test | Both games passed scripted input, screen and audio checks on bsnes-mercury Accuracy and Snes9x. The preview and replay support [all 12 SNES inputs](docs/gamepad.md). Browser gamepad tests use simulated controllers. |
 | Codex and MCP | A repository skill guides local authoring. The read-only MCP bridge lists explicitly selected projects and checks their last passing builds. A [local plugin prototype](plugin/README.md) passed a temporary Codex CLI install. Desktop activation remains untested. |
 | Save recovery | [Save Counter](experiments/save-counter/README.md) exchanges synthetic 2 KiB saves between emulators and recovers an earlier revision after corruption. [Restart tests](experiments/save-counter/README.md#losing-both-processes) recover the exact backup after both processes exit, even when other saves have identical bytes. [Live inventory](experiments/save-counter/README.md#inventory-during-a-write) keeps pending writes unconfirmed. Personal saves remain outside the workflow. |
 | Hardware | MiSTer transfer tests use [simulated storage](docs/mister-mock.md#process-restart-exercise) and exercise recovery after worker crashes. Physical deployment, cartridge boot and save persistence remain unverified. |

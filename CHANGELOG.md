@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Added all 12 digital SNES buttons to preview and replay, with Pad Check verifying their effects in both emulators.
+
 - Checked live backup inventory against commit, rollback and concurrent request publication in temporary storage.
 
 - Added read-only inventory for simulated restarts where the caller lost its operation ID. Unmatched backups stay unverified.

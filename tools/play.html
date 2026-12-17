@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><title>Reef Run · Local SNES</title>
+<style>
+body{background:#06162c;color:#ddf7ff;font:16px system-ui;margin:0;display:grid;place-items:center;min-height:100vh}
+main{width:min(94vw,84vh,768px)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+strong{font-size:23px}small{color:#82dadb;font:13px monospace}
+canvas{display:block;width:100%;image-rendering:pixelated;margin:18px 0;box-shadow:0 15px 45px #0005}
+button{background:#ffdc80;color:#13274d;font:inherit;border:none;border-radius:6px;padding:8px 14px;cursor:pointer}
+</style>
+<main><header><strong>Reef Run</strong><small>SNES / DIGEST</small></header>
+<canvas width=256 height=224></canvas>
+<footer><button>Enter · Start / Pause</button><span>↑ ↓ ← → &nbsp; Swim</span><span>R &nbsp; Restart</span></footer></main>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d'), img=ctx.createImageData(256,224);
+const keys={Enter:8,KeyR:4,ArrowUp:16,ArrowDown:32,ArrowLeft:64,ArrowRight:128};
+let pad=0,tap=0,next=0,audio,at=0;
+function unlock(){if(!audio)audio=new AudioContext();audio.resume()}
+onkeydown=e=>{if(keys[e.code]){e.preventDefault();unlock();pad|=keys[e.code];if(!e.repeat)tap|=keys[e.code]}};
+onkeyup=e=>pad&=~keys[e.code];
+onblur=()=>pad=tap=0;
+document.querySelector('button').onclick=e=>{e.target.blur();unlock();tap|=8};
+async function render(t){
+ if(document.hidden || t<next-2)return requestAnimationFrame(render);
+ next=Math.max(t-20,next)+1000/60.099;
+ const body=new Uint8Array([pad|tap]);tap=0;
+ const res=await fetch('/',{method:'POST',headers:{'X-Session':location.hash.slice(1)},body});
+ if(!res.ok)throw Error('Local session expired');
+ const data=await res.arrayBuffer(), pixels=new Uint16Array(data);
+ if(pixels.length>=57344){
+ for(let i=0;i<57344;i++){
+ const p=pixels[i],j=i*4;
+ img.data[j]=(p>>11)*255/31;img.data[j+1]=((p>>5)&63)*255/63;
+ img.data[j+2]=(p&31)*255/31;img.data[j+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+ if(audio && pixels.length>57344){
+ const samples=new Int16Array(data,114688),b=audio.createBuffer(2,samples.length/2,RATE);
+ for(let k=0;k<2;k++){const ch=b.getChannelData(k);for(let i=0;i<ch.length;i++)ch[i]=samples[i*2+k]/32768}
+ const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);
+ if(at<audio.currentTime || at>audio.currentTime+.2)at=audio.currentTime+.05;
+ s.start(at);at+=b.duration;
+ }}
+ requestAnimationFrame(render)
+}
+requestAnimationFrame(render);
+</script>

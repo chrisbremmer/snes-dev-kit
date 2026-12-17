@@ -13,10 +13,12 @@ static bool environment(unsigned cmd, void *data) {
 }
 static void video(const void *data, unsigned w, unsigned h, size_t pitch) {
     if (!data) return;
-    valid = w == 256 && h >= 224 && h <= 240 && pitch >= 512;
+    valid = (w == 256 || w == 512) && (h == 224 || h == 448) && pitch >= w*2;
     if (!valid) return;
-    for (unsigned y = 0; y < 224; ++y)
-        memcpy(screen[y], (const char *)data + (y + (h-224)/2) * pitch, 512);
+    for (unsigned y = 0; y < 224; ++y) {
+        const uint16_t *row = (const void *)((const char *)data + y*(h/224)*pitch);
+        for (unsigned x = 0; x < 256; ++x) screen[y][x] = row[x*(w/256)];
+    }
 }
 static size_t batch(const int16_t *data, size_t n) {
     if (n <= 2048 - samples) {

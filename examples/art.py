@@ -74,7 +74,7 @@ for name, lines in {
                                    else '0')*scale for bit in (8,4,2,1))+'0'*scale
                           for c in text) for y in range(5) for _ in range(scale)]
         w = (len(pixels[0])+17)//16*2
-        art = ['d'*(8*w)] + [s.center(w*8,'d') for s in pixels]
+        art = ['d'*(8*w)] + [s.replace('0','d').center(w*8,'d') for s in pixels]
         art += ['d'*(w*8)]*((-len(art))%8)
         for i,t in enumerate(split(art)):
             screen[(top+i//w)*32+16-w//2+i%w] = tile(t)
@@ -119,7 +119,8 @@ d8ee88888888889d
 0000000000000000
 """.split()
 objects = [blank]*32
-for i,rows in enumerate((fish,[('00'+s[2:] if s[1]=='d' else s) for s in fish],
+for i,rows in enumerate((fish,['000'+s[3:] if y in (5,6,9,10) else s.replace('99','ff')
+                              for y,s in enumerate(fish)],
                          star, [s.replace('8','e') for s in star])):
     for j,data in zip((0,1,16,17),split(rows)):
         objects[i*2+j] = data

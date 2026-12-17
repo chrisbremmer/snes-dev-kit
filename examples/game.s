@@ -10,6 +10,8 @@ tick = 5
 scroll = 6
 held = 7
 pressed = 8
+beat = 9
+note = 10
 ; BG1 map addresses in $400-word units, already shifted for BG1SC
 TITLE = $14
 PLAY = $18
@@ -106,6 +108,7 @@ reset:
     stz $2104
     dex
     bne @small
+    jsr upload
     lda #1
     sta $4200
     stz held
@@ -131,6 +134,7 @@ frame:
     sta pressed
     lda $4219
     sta held
+    stz $2140
     jsr update
     jsr draw
     lda #15
@@ -148,6 +152,8 @@ init:
     stz face
     stz tick
     stz scroll
+    stz beat
+    stz note
     rts
 
 update:
@@ -175,6 +181,7 @@ update:
     lda screen
     cmp #PAUSE
     beq @done
+    jsr song
     inc tick
     lda tick
     and #3
@@ -239,6 +246,14 @@ update:
     adc #10
     cmp #21
     bcs @miss
+    lda score
+    asl
+    tay
+    ldx chime,y
+    stx $2141
+    lda #1
+    sta $2140
+    stz beat
     inc score
     lda score
     cmp #3
@@ -289,6 +304,7 @@ draw:
 targetX: .byte 192,128,64,0
 targetY: .byte 112,48,160,240
 trap: jmp reset
+.include "sound.inc"
 palette: .incbin "pal"
 background: .incbin "bg"
 maps:

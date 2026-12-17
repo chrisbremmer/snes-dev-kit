@@ -31,3 +31,9 @@ Each direction uses four fresh emulator processes in separate empty working dire
 With both cores, steps 2 and 4 run on the other core. Then the roles reverse. Each boot checks all 2,048 bytes and the full displayed backdrop after 100 neutral frames, four Start frames, ten more held frames and four released frames. Short and late loads must fail.
 
 The command prints the private evidence directory under `artifacts/<ROM SHA-256>/saves/`. Its `verification.json` ties the ROM, command, source and tool hashes, checkout revisions, environment, input sequence, backup receipts, SRAM hashes and 256×224 PNGs together. The database is temporary. Only synthetic data enters the workers. See the [design limits](../../docs/decisions/0012-save-counter.md).
+
+## Interrupted backups
+
+Run `python3 -m unittest discover -s tests -p 'test_save*.py'` for the archive and worker tests. One writer exits after checking its insert inside the transaction. Only revision 1 remains visible. A second scenario exits after commit without returning a receipt. Both revisions remain visible. The parent checks each result twice through read-only connections, checks database integrity and never retries the write.
+
+The parent knows the synthetic payload and next revision in advance. This exercises one writer exiting while the parent stays alive. It does not cover a host crash, physical power loss, competing writes during recovery or a missing parent receipt.

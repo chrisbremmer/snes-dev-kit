@@ -30,6 +30,8 @@ digest = info['sha256']
 check = info['header']['checksum']
 reset = info['header']['reset']
 
+if args.action == 'play':
+    from preview import Emulator
 emulator = Emulator(name, rom)
 rate = emulator.rate
 step = emulator.step

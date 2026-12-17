@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Isolated preview emulation in a disposable worker with startup, frame and session limits.
+
 - Added all 12 digital SNES buttons to preview and replay, with Pad Check verifying their effects in both emulators.
 
 - Checked live backup inventory against commit, rollback and concurrent request publication in temporary storage.

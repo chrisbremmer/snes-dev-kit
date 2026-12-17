@@ -54,9 +54,18 @@ async function render(t){
  const headers={'X-Session':location.hash.slice(1)};
  const body=new Uint8Array(mask>255 ? [mask&255,mask>>8] : [mask]);
  if(mask>255)headers['X-Pad']='snes12';
+ let data;
+ try{
  const res=await fetch('/',{method:'POST',headers,body});
- if(!res.ok)throw Error('Local session expired');
- const data=await res.arrayBuffer(), pixels=new Uint16Array(data);
+ if(!res.ok)throw Error();
+ data=await res.arrayBuffer();
+ }catch{
+  controller.checked=false;
+  controller.disabled=true;
+  statusLabel.textContent='Preview stopped or expired. Relaunch from the kit to play again.';
+  return;
+ }
+ const pixels=new Uint16Array(data);
  if(pixels.length>=57344){
  for(let i=0;i<57344;i++){
  const p=pixels[i],j=i*4;

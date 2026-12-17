@@ -8,7 +8,7 @@ python3 tools/sdk.py new build/swim
 python3 tools/sdk.py play build/swim --check
 ```
 
-Open the private `url` from the JSON response in a browser. Keep the entire play response private because the URL includes a live session token. Ctrl-C stops that preview. Each launch starts the game from boot. Rebuild and relaunch after edits.
+Open the private `url` from the JSON response in a browser. Keep the entire play response private because the URL includes a live session token. Ctrl-C stops that preview. Relaunch after a worker failure, 15 minutes without a successful frame request or four hours of total session time. A visible page normally keeps sending neutral frames while the player is idle. Each launch starts the game from boot. Rebuild and relaunch after edits.
 
 For Orbit Drop, select the second template explicitly. Use `test` for a noninteractive run or `play` for a quick build and preview.
 

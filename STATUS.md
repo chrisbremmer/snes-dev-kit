@@ -83,6 +83,10 @@ The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check
 
 [Restart exercises](docs/mister-mock.md#process-restart-exercise) passed with a disposable mock journal and target. The reviewed Reef Run ROM produced the expected read-back in four scenarios. Dusk Drop’s last passing ROM also matched after a lost acknowledgment with one simulated write. Transfer remained uncertain. No target was discovered, no real save was read and no hardware was exercised. [Decision](docs/decisions/0011-simulated-restart.md)
 
+## Preview lifetime
+
+The [preview worker](docs/clients.md) now isolates native emulator startup and frame processing in a child process. Tests cover expiration, stalled boot and frame calls, abrupt exit, invalid lengths and slow request headers. Three fresh loopback sessions each returned 100 frames through direct play, checked play and reopening. This limits hangs and crashes. Trusted inputs remain required.
+
 ## Controller input
 
 [Pad Check](experiments/pad-check/README.md) ROM SHA-256 `ca7890bacc836916f1992cad339f5b9397a7ce922176c2862f59fa059f2f718f` produced identical traces and 15 matching PNGs per core across idle, 12 single buttons, a six-button chord and release. The archived script passed 14 visual assertions in bsnes. The full review passed 143 tests and simulated browser controls. [Keyboard layout and game code](docs/gamepad.md) cover the new inputs. Existing starter behavior and ROM digests remain unchanged. No physical controller was used.
@@ -108,7 +112,7 @@ A separate [worker exit test](experiments/save-counter/README.md#interrupted-bac
 | Risk | Next gate |
 |---|---|
 | Two trusted examples cannot establish a general SDK | Measure a larger C loop, stack use and frame timing before expanding the interface. |
-| Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
-| Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Review session lifetime before adding client controls. Keep the MCP prototype read-only. |
+| Native tools and cores execute locally, upstream builds emit warnings | Measure memory limits and subprocess cleanup beyond the preview worker. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
+| Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Keep local session capabilities private. Keep the MCP prototype read-only. |
 | Prices, firmware, USB behavior and save flushing vary | Keep save conflicts blocked. Review retention, deletion and recovery from host failure before considering persistent storage. Require separate approval for qualification. |
 | Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

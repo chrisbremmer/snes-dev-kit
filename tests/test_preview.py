@@ -108,3 +108,76 @@ class PreviewTests(TestCase):
         for value in (True, -1, 4096):
             with self.assertRaises(ValueError):
                 Emulator.step(None, value)
+
+    @patch('tools.preview.monotonic')
+    def test_idle_and_absolute_limits(self, clock):
+        from tools.preview import IDLE, LIFETIME, Session, SessionEnded
+        clock.return_value = 0
+        session = Session()
+        self.handler = handler_for(self.game, 'private', '127.0.0.1:1234', session)
+        clock.return_value = IDLE - 1
+        self.request(method='GET')
+        self.request(**{'X-Session': 'wrong'})
+        self.assertEqual(session.last, 0)
+        self.request(body=b'\0')
+        self.assertEqual(session.last, IDLE - 1)
+        clock.return_value = IDLE * 2 - 1
+        self.assertIn(b'410 Gone', self.request())
+        with self.assertRaises(SessionEnded):
+            session.check()
+        clock.return_value = LIFETIME
+        session.last = LIFETIME - 1
+        self.assertIn(b'410 Gone', self.request())
+        self.game.step.assert_called_once_with(0)
+
+    def test_failure_ends_session_without_replay(self):
+        self.game.step.side_effect = RuntimeError('worker timed out')
+        self.assertIn(b'503 Service Unavailable', self.request())
+        self.assertIn(b'410 Gone', self.request())
+        self.game.step.assert_called_once()
+
+    @patch('tools.preview.monotonic', side_effect=[0, 2, 4])
+    def test_trickle_cannot_extend_request(self, clock):
+        from tools.preview import RequestReader
+        import socket
+        conn = Mock()
+        conn.recv_into.return_value = 1
+        reader = RequestReader(conn, 3)
+        self.assertEqual(reader.readinto(bytearray(1)), 1)
+        conn.settimeout.assert_called_once_with(1)
+        with self.assertRaises(socket.timeout):
+            reader.readinto(bytearray(1))
+
+
+class WorkerTests(TestCase):
+    def worker(self, command):
+        from tools import preview
+        import subprocess
+        popen = subprocess.Popen
+
+        def launch(args, **kwargs):
+            # Use the real transport with a disposable worker that cannot load a core.
+            args[3] = ('import sys,socket,time; s=socket.socket(fileno=int(sys.argv[-1])); '
+                       'f=s.makefile("rb"); f.read(32768); ' + command)
+            self.child = popen(args, **kwargs)
+            return self.child
+
+        with patch.object(preview, 'inspect_rom', return_value={}), \
+                patch.object(preview.subprocess, 'Popen', side_effect=launch):
+            return preview.Emulator('bsnes', bytes(32768))
+
+    @patch('tools.preview.BOOT_TIMEOUT', 0.2)
+    def test_hung_boot_reaped(self):
+        with self.assertRaises(RuntimeError):
+            self.worker('time.sleep(10)')
+        self.assertIsNotNone(self.child.poll())
+
+    @patch('tools.preview.STEP_TIMEOUT', 0.2)
+    def test_hung_step_invalid_length_and_crash_reaped(self):
+        for command in ('time.sleep(10)', 's.sendall((999999).to_bytes(4,"little"))', 's.close()'):
+            with self.subTest(command=command):
+                game = self.worker('s.sendall((32000).to_bytes(4,"little")); f.read(2); ' + command)
+                self.addCleanup(game.close)
+                with self.assertRaises(RuntimeError):
+                    game.step(4095)
+                self.assertIsNotNone(self.child.poll())

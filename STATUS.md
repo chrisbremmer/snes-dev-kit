@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**Integrated build, test and preview verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Project status and return to a passing build verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -33,9 +33,9 @@ Counts in bytes from ld65 maps. The SDK compares both maps’ usage and ROM byte
 
 ## SDK checkpoint
 
-Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 60 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
+Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 74 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
 
-[SDK](docs/sdk.md) supports doctor, new, build, inspect, test and play. [Asset checks](docs/assets.md) count 173 of 256 starter background tiles. [Review](docs/decisions/0003-project-hq.md) added missing target checks, strict JSON, bounded image handling and checks for archived ROM and media corruption. A failed emulator pass leaves the previous playable build in place. The full review runs client checks after emulator promotion. Archives are local files, not tamper-proof storage. Timeouts target direct children only. Use trusted sources and stable local folders.
+[SDK](docs/sdk.md) supports doctor, new, build, inspect, test, play, status and reopen. [Asset checks](docs/assets.md) count 173 of 256 starter background tiles. [Review](docs/decisions/0003-project-hq.md) added missing target checks, strict JSON, bounded image handling and checks for archived ROM and media corruption. A failed emulator pass leaves the previous playable build in place. The full review runs client checks after emulator promotion. Archives are local files, not tamper-proof storage. Timeouts target direct children only. Use trusted sources and stable local folders.
 
 ## Shared framework milestone
 
@@ -56,6 +56,10 @@ The [pause script](examples/pause.json) passed three visual assertions per game 
 ## Integrated authoring
 
 [Checked preview](docs/decisions/0006-checked-preview.md) runs an editable project test and starts a fresh preview only for the matching digest. The default review passed 61 tests including an additional artifact-replacement regression after the 60-test dual-core run. The [live loopback check](tools/check_play.py) ran via `python3 tools/check_play.py` with permission to bind localhost. Direct Reef Run and checked Orbit Drop each served 100 neutral frames with the original hashes and closed cleanly. This checks HTTP delivery. Browser controls and gameplay have separate tests. The project skill passed structural validation after the command update.
+
+## Project return
+
+[SDK status and reopen](docs/sdk.md#return-to-a-game) follow the development workflow in [decision 0007](docs/decisions/0007-project-return.md). Preview dependency checks passed on the baseline Mac. The live loopback check served another 100 Orbit Drop frames after deliberately breaking the disposable project's art generator, with the same SHA-256 and no rebuild. Source and test drift, renamed projects, foreign pointers, redirected records and damaged ROMs have regression coverage. Full dual-core review passed 74 tests. The default review passed 75 after adding a special-file preservation check. No library or hardware integration was attempted.
 
 ## Next milestone and risk register
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Added preview diagnostics, project identity and status. Reopen the last passing local ROM without compiling current edits.
+
 - Added SDK test and play commands. Generated projects include editable controller tests. Checked previews verify the exact bytes again before booting.
 
 - Added reusable JSON controller tests with screenshot comparisons and retained failure evidence.

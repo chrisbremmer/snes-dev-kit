@@ -18,6 +18,10 @@ The repository includes a [starter skill](../.agents/skills/snes-starter/SKILL.m
 4. The current preview binds IPv4 loopback on a random port. The URL fragment supplies an in-memory session token. POST checks exact Host, Origin, token and a one-byte body. Only controller input advances emulation. Keep the URL private. Stop with Ctrl-C. One active player per process. No filesystem browsing or device interface. A future signed companion is justified only for native permissions, device locks or recovery across client restarts. Keep it separate with authenticated local IPC and no public listeners.
 5. A future mock adapter should model target changes, stale approvals, concurrent calls, disconnect before and after programming, read-back mismatch, failed save backup and power loss. Track one operation ID through receipt, transfer, programming, verification, boot and gameplay. An uncertain write remains unresolved until inspected. Never retry automatically. See [save and device policy](hardware.md).
 
+## Returning to a project
+
+Use [project status and reopen](sdk.md#return-to-a-game) for the local development workflow. Keep stable identity, display metadata and the last passing ROM separate. A new game can describe itself before its first build. There is no automatic discovery, shared game index or release channel. See [the comparison and decision](decisions/0007-project-return.md).
+
 ## Optional library adapter
 
 The Cabinet's [manifest](https://github.com/chrisbremmer/the-cabinet/blob/main/MANIFEST.md) and [schema](https://github.com/chrisbremmer/the-cabinet/blob/main/schema/cabinet.schema.json) currently target gb and gbc and require format-specific validation. No compatible SNES import established. A future extension needs an explicit platform and LoROM validator. Reuse stable identity, relative paths, channel, build digest, source revision, test summary and independent save-compatibility labels. Treat these as claims until locally verified. Leave library storage, launch, battery data and device journals entirely outside the SDK.

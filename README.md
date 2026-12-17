@@ -60,7 +60,7 @@ The offline review generates both projects, tests gameplay, compares the MCP rep
 From the kit root, choose a fresh sibling directory and either `reef` or `orbit`. The build executes project code, so only build projects you trust.
 
 ```sh
-python3 tools/sdk.py doctor
+python3 tools/sdk.py doctor --play
 python3 tools/sdk.py new ../my-game --template reef
 python3 tools/sdk.py play ../my-game --check
 ```
@@ -76,6 +76,17 @@ Change movement or scoring in `game.s`, draw sprites in `art.py` or edit the mel
 | Build a ROM and see the remaining space | `python3 tools/sdk.py build ../my-game` |
 
 Adapt the [controller test](docs/replay.md) when gameplay changes. Failed assertions retain the screenshot and input trace for debugging. See the [SDK guide](docs/sdk.md) for older projects and custom scripts.
+
+### Come back to a game
+
+Each new project has a stable ID, title, controls and objective in `snes.json`. Keep its ID when you rename the game. A passing test records the exact local ROM. If your next edit breaks the build, you can still play that version.
+
+```sh
+python3 tools/sdk.py status ../my-game
+python3 tools/sdk.py reopen ../my-game
+```
+
+Status shows whether your source and default test still match the last passing run. Reopen checks the ROM and saved evidence before starting from reset. Keep the [local build and replay archive](docs/sdk.md#return-to-a-game) together.
 
 ## Explore the repository
 

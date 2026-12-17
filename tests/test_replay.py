@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import Mock, call
+from unittest.mock import Mock, call, patch
 
 from tools.emulation import VIDEO_SIZE
-from tools.replay import capture, parse_script
+from tools.replay import capture, parse_script, replay
 
 
 def script(*steps):
@@ -82,3 +82,20 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture(machine, [dict(self.idle, frames=2)], self.folder, self.trace)
         self.assertEqual(self.trace, [])
+
+    @patch("tools.replay.Emulator")
+    @patch("tools.replay.inspect_rom", return_value={"sha256": "a" * 64})
+    def test_sdk_rejections_precede_emulation(self, inspect, emulator):
+        rom = self.folder / "game.sfc"
+        rom.write_bytes(bytes(32768))
+        path = self.folder / "playtest.json"
+        path.write_bytes(script(self.idle))
+        with self.assertRaisesRegex(ValueError, "assertion"):
+            replay(rom, path, require_checks=True)
+        inspect.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            replay(rom, path, expected_sha256="b" * 64)
+        with self.assertRaisesRegex(ValueError, "Build report"):
+            replay(rom, path, build_report={"sha256": "b" * 64})
+        emulator.assert_not_called()
+        self.assertCountEqual(self.folder.iterdir(), [rom, path])

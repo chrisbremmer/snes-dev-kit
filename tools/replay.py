@@ -18,7 +18,8 @@ else:
     from sdk import inspect_rom, read_file
 
 BUTTONS = ("b", "y", "select", "start", "up", "down", "left", "right")
-FIELDS = {"label", "frames", "buttons", "same_as", "different_from", "png_sha256"}
+CHECKS = {"same_as", "different_from", "png_sha256"}
+FIELDS = {"label", "frames", "buttons"} | CHECKS
 MAX_SCRIPT = 65536
 
 
@@ -103,11 +104,17 @@ def capture(machine, steps, folder, trace):
             raise ValueError(f"Frame assertion failed at {label}")
 
 
-def replay(path, script):
+def replay(path, script, *, expected_sha256=None, require_checks=False, build_report=None):
     data = read_file(script, MAX_SCRIPT)
     steps = parse_script(data)
+    if require_checks and not any(step.keys() & CHECKS for step in steps):
+        raise ValueError("Playtest requires at least one frame assertion")
     rom = read_file(path, 32768)
     digest = inspect_rom(rom)["sha256"]
+    if expected_sha256 is not None and expected_sha256 != digest:
+        raise ValueError("ROM SHA-256 differs from expected build")
+    if build_report is not None and build_report.get("sha256") != digest:
+        raise ValueError("Build report does not match replay ROM")
     core = ROOT / "toolchains" / cores["bsnes"]
     binaries = [core, ROOT / "build/core.dylib"]
     report = {
@@ -120,6 +127,8 @@ def replay(path, script):
                           for name in ("replay.py", "emulation.py", "cartridge.py", "sdk.py")},
         "rom_sha256": digest, "script_sha256": sha(data), "trace": [], "passed": False,
     }
+    if build_report is not None:
+        report["build"] = dict(build_report, artifact="game.sfc")
     parent = ROOT / "artifacts" / digest / "replays"
     if parent.resolve() != parent:
         raise ValueError("Refusing redirected replay directory")

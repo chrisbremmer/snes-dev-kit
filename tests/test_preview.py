@@ -1,9 +1,9 @@
 """Exercise real HTTP parsing without binding any sockets."""
 from io import BytesIO
 from unittest import TestCase
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from tools.preview import handler_for
+from tools.preview import handler_for, page_for, serve
 from tools.emulation import Emulator, png
 
 
@@ -38,6 +38,40 @@ class PreviewTests(TestCase):
         self.assertNotIn(b'private', page)
         self.assertTrue(self.request(body=b'\x80').endswith(b'frame'))
         self.game.step.assert_called_once_with(128)
+
+    def test_starter_labels(self):
+        self.game.info['sha256'] = '0123456789abcdef' * 4
+        for title, display, movement in [('REEF RUN', 'Reef Run', 'Swim'),
+                                         ('ORBIT DROP', 'Orbit Drop', 'Move')]:
+            self.game.info['title'] = title
+            page = page_for(self.game).decode()
+            self.assertIn(f'<title>{display} · Local SNES</title>', page)
+            self.assertIn('SNES / 0123456789ab', page)
+            self.assertIn(movement, page)
+
+    @patch('tools.preview.HTTPServer')
+    @patch('tools.preview.secrets.token_urlsafe', return_value='test-token')
+    @patch('builtins.print')
+    def test_ready_and_shutdown(self, output, token, factory):
+        server = factory.return_value.__enter__.return_value
+        server.server_port = 4321
+        server.serve_forever.side_effect = KeyboardInterrupt
+        url = 'http://127.0.0.1:4321/#test-token'
+        ready = Mock()
+        serve(self.game, ready=ready)
+        ready.assert_called_once_with(url)
+        output.assert_not_called()
+        server.serve_forever.assert_called_once_with()
+        factory.return_value.__exit__.assert_called_once_with(None, None, None)
+        serve(self.game)
+        output.assert_called_once_with(url, flush=True)
+
+    @patch('tools.preview.HTTPServer')
+    def test_ready_failure_releases_listener(self, factory):
+        with self.assertRaisesRegex(RuntimeError, 'cancel'):
+            serve(self.game, ready=Mock(side_effect=RuntimeError('cancel')))
+        factory.return_value.__enter__.return_value.serve_forever.assert_not_called()
+        factory.return_value.__exit__.assert_called_once()
 
     def test_reject_invalid_native_inputs(self):
         with self.assertRaises(ValueError):

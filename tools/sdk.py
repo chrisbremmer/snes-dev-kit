@@ -76,11 +76,14 @@ def project_sources(project):
 
 def new_project(project, template="reef"):
     files = project_sources(TEMPLATES[template])
+    script = read_file(KIT / "examples/pause.json", 65536)
     project.mkdir()
+    (project / "playtest.json").write_bytes(script)
     for name, data in files.items():
         (project / name).write_bytes(data)
     (project / ".gitignore").write_text("/build/\n*.sfc\n*.srm\n*.sav\n__pycache__/\n")
-    return {"template": template, "project": str(project.resolve()), "sources": list(files)}
+    return {"template": template, "project": str(project.resolve()), "sources": list(files),
+            "script": "playtest.json"}
 
 
 def publish(directory, name, data):
@@ -152,6 +155,57 @@ def build(project):
             "toolchain": toolchain, "sources": sources}
 
 
+def test_project(project, script):
+    if __package__:
+        from .replay import replay
+    else:
+        from replay import replay
+    built = build(project)
+    result = replay(Path(built["artifact"]), script or project / "playtest.json",
+                    expected_sha256=built["sha256"], require_checks=True, build_report=built)
+    return {**built, "replay": result}
+
+
+def checked_build(project, script):
+    # Each process can boot only one core. Run the test in a fresh interpreter
+    # and keep the preview process free to boot the same bytes at the title.
+    cmd = [sys.executable, str(KIT / "tools/sdk.py"), "test", str(project.absolute())]
+    if script:
+        cmd.extend(["--script", str(script.absolute())])
+    child = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    if child.returncode not in (0, 1) or not child.stdout.strip():
+        raise ValueError("Playtest process failed before returning a report")
+    report = json.loads(child.stdout)
+    if child.returncode or not report["ok"]:
+        raise ValueError(report.get("error", "Playtest failed") +
+                         " " + report.get("replay", {}).get("evidence", ""))
+    replay = report["replay"]
+    if not replay["ok"] or not replay["assertions"] or replay["rom_sha256"] != report["sha256"]:
+        raise ValueError("Playtest did not verify this build")
+    return report
+
+
+def preview_bytes(built):
+    rom = read_file(Path(built["artifact"]), 32768)
+    if hashlib.sha256(rom).hexdigest() != built["sha256"]:
+        raise ValueError("Artifact changed before preview")
+    return rom
+
+
+def play(project, check, script):
+    if __package__:
+        from .preview import Emulator, serve
+    else:
+        from preview import Emulator, serve
+    built = checked_build(project, script) if check or script else build(project)
+    game = Emulator("bsnes", preview_bytes(built))
+
+    def ready(url):
+        print(json.dumps({"schema": 1, "ok": True, **built, "url": url}), flush=True)
+
+    serve(game, ready=ready)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True, dest="command")
@@ -161,6 +215,13 @@ def main():
     new.add_argument("--template", choices=TEMPLATES, default="reef")
     commands.add_parser("build", help="execute trusted project source twice").add_argument("directory", type=Path)
     commands.add_parser("inspect", help="validate a headerless ROM").add_argument("file", type=Path)
+    for name, help_text in [("test", "build and run a controller script"),
+                            ("play", "build and start a private browser preview")]:
+        action = commands.add_parser(name, help=help_text)
+        action.add_argument("directory", type=Path)
+        action.add_argument("--script", type=Path, help="override playtest.json and require checks")
+        if name == "play":
+            action.add_argument("--check", action="store_true", help="require playtest before preview")
     args = parser.parse_args()
     try:
         if args.command == "doctor":
@@ -169,9 +230,18 @@ def main():
             result = new_project(args.directory, args.template)
         elif args.command == "build":
             result = build(args.directory)
+        elif args.command == "test":
+            result = test_project(args.directory, args.script)
+            if not result["replay"]["ok"]:
+                print(json.dumps({"schema": 1, "ok": False, **result,
+                                  "error": result["replay"]["error"]}))
+                return 1
+        elif args.command == "play":
+            play(args.directory, args.check, args.script)
+            return 0
         else:
             result = inspect_rom(read_file(args.file, MAX_ROM_SIZE))
-    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         print(json.dumps({"schema": 1, "ok": False, "error": str(exc)}))
         return 1
     print(json.dumps({"schema": 1, "ok": True, **result}, sort_keys=True))

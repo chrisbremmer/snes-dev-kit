@@ -14,11 +14,14 @@ else:
 def page_for(game):
     info = game.info
     title = info['title']
-    movement = {'ORBIT DROP': '← → Move', 'REEF RUN': '↑ ↓ ← → Swim'}.get(title, 'D-pad · Arrows')
+    display, movement = {
+        'ORBIT DROP': ('Orbit Drop', '← → Move'),
+        'REEF RUN': ('Reef Run', '↑ ↓ ← → Swim'),
+    }.get(title, (title, 'D-pad · Arrows'))
     page = Path(__file__).with_name('play.html').read_text()
     return (page.replace('RATE', str(game.rate)).replace('DIGEST', info['sha256'][:12])
             .replace('GAME_MOVEMENT', movement)
-            .replace('GAME_TITLE', html.escape('Reef Run' if title == 'REEF RUN' else title))
+            .replace('GAME_TITLE', html.escape(display))
             .encode())
 
 
@@ -64,13 +67,21 @@ def handler_for(game, token, hostport):
     return Handler
 
 
-def serve(game):
+def serve(game, *, ready=None):
+    """Report the private URL once after binding, then serve until Ctrl-C."""
     token = secrets.token_urlsafe()
     with HTTPServer(('127.0.0.1', 0), BaseHTTPRequestHandler) as server:
         hostport = '127.0.0.1:' + str(server.server_port)
         server.RequestHandlerClass = handler_for(game, token, hostport)
-        print('http://' + hostport + '/#' + token, flush=True)
-        server.serve_forever()
+        url = 'http://' + hostport + '/#' + token
+        if ready is None:
+            print(url, flush=True)
+        else:
+            ready(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            return
 
 
 if __name__ == '__main__':

@@ -21,6 +21,7 @@ CC65 = KIT / "toolchains/cc65"
 REVISION = "02647328e9d19ca765c3b209f619b0320335f2f0"
 TEMPLATES = {'reef': KIT / 'examples', 'orbit': KIT / 'examples/orbit'}
 SOURCES = ("game.s", "sound.inc", "art.py", "lorom.cfg")
+SHARED = ("graphics.py", "runtime.inc")
 
 
 def read_file(path, limit):
@@ -63,7 +64,14 @@ def doctor():
 def project_sources(project):
     if project.is_symlink() or not project.is_dir():
         raise ValueError("Choose a regular project directory")
-    return {name: read_file(project / name, 1024 * 1024) for name in SOURCES}
+    files = {name: read_file(project / name, 1024 * 1024) for name in SOURCES}
+    # Only the in-tree Orbit template shares its parent's sources. Independent
+    # games carry a complete snapshot, or neither file for legacy projects.
+    root = project.resolve()
+    shared = KIT / "examples" if root == TEMPLATES["orbit"] else project
+    if root in TEMPLATES.values() or any(os.path.lexists(project / name) for name in SHARED):
+        files.update({name: read_file(shared / name, 1024 * 1024) for name in SHARED})
+    return files
 
 
 def new_project(project, template="reef"):
@@ -112,7 +120,9 @@ def linker_usage(map_text):
 def compile_rom(work, files):
     for name, data in files.items():
         (work / name).write_bytes(data)
-    run([sys.executable, "-I", "art.py", "."], work)
+    run([sys.executable, "-I", "-B", "-c",
+         "import runpy, sys; sys.path.insert(0, '.'); runpy.run_path('art.py', run_name='__main__')",
+         "."], work)
     run([CC65 / "bin/ca65", "-o", "game.o", "game.s"], work)
     run([CC65 / "bin/ld65", "-C", "lorom.cfg", "-m", "game.map", "-o", "game.bin", "game.o"], work)
     image = bytearray(read_file(work / "game.bin", 32768))

@@ -1,53 +1,14 @@
 """Orbit Drop. Draw original art and encode SNES planar tiles."""
-import struct
 import sys
 from pathlib import Path
 
-HEX = '0123456789abcdefABCDEF'
+if __package__:
+    from ..graphics import background, blank, object_sheet, palette_data
+else:
+    from graphics import background, blank, object_sheet, palette_data
+
 colors = ('080d29 101639 1e2059 343075 684090 c65e9b ff884f ffd46e '
           'fff8da 54f8ef 2ab2ce 28709b a7bcea 6276af 394675 ff0000')
-
-
-def bgr(color):
-    if len(color) != 6 or any(c not in HEX for c in color):
-        raise ValueError("Expected six RGB hex digits")
-    return sum((int(color[i:i+2], 16) >> 3) << (5*i//2) for i in (0,2,4))
-
-
-def palette_data(entries):
-    if len(entries) != 16:
-        raise ValueError("Expected a 16-color palette")
-    return struct.pack('<16H', *map(bgr, entries))
-
-
-
-def encode(rows):
-    if len(rows) != 8 or any(len(row) != 8 or any(c not in HEX for c in row)
-                             for row in rows):
-        raise ValueError("Expected an 8x8 tile of hexadecimal color indices")
-    return bytes(sum(((int(c,16) >> plane) & 1) << (7-x)
-                     for x,c in enumerate(row))
-                 for pair in (0,2) for row in rows for plane in (pair,pair+1))
-
-
-def split(rows):
-    if not rows or len(rows) > 256 or len(rows) % 8:
-        raise ValueError("Height must be 8..256 pixels in steps of eight")
-    width = len(rows[0])
-    if not 8 <= width <= 256 or width % 8 or any(len(r) != width for r in rows):
-        raise ValueError("Rows must have the same width, 8..256 pixels in steps of eight")
-    return [encode([r[x:x+8] for r in rows[y:y+8]])
-            for y in range(0,len(rows),8) for x in range(0,len(rows[0]),8)]
-
-blank = bytes(32)
-
-
-def tile(tiles, data):
-    if data not in tiles:
-        if len(tiles) >= 256:
-            raise ValueError("Exceeded 256 unique background tiles including blank")
-        tiles.append(data)
-    return tiles.index(data)
 
 
 FONT = {
@@ -95,11 +56,7 @@ def generate():
     tiles = [blank]
     assets = {'pal': palette_data(colors.split())}
 
-    def save(name, rows):
-        screen = [tile(tiles, t) for t in split(rows)]
-        assets[name] = struct.pack('<1024H', *(screen + [0]*128))
-
-    save('space', [''.join(sky(x,y) for x in range(256)) for y in range(224)])
+    assets['space'] = background(tiles, [''.join(sky(x,y) for x in range(256)) for y in range(224)])
     for name, labels in {
         'title': [(32,'ORBIT DROP',4,'8'), (64,'CATCH 3',1,'9'), (152,'PRESS START',2,'7')],
         'play': [(4,'CATCH 3',1,'9')],
@@ -120,7 +77,7 @@ def generate():
                     line = ''.join(''.join((shade if int(FONT[c][y//zoom],16)&bit else '1')
                                              *zoom for bit in (8,4,2,1))+'1'*zoom for c in text)
                 rows[top+y] = '0'*(x-4)+'1111'+line+'1111'+'0'*(256-x-width-4)
-        save(name, rows)
+        assets[name] = background(tiles, rows)
     assets['bg'] = b''.join(tiles)
     ship = """
 0000000990000000
@@ -158,14 +115,8 @@ def generate():
 0000006776000000
 0000000660000000
 """.split()
-    objects = [blank]*32
-    for i,frame in enumerate((ship, ship[:13]+ship[11:14], cargo,
-                              [s.replace('7','8') for s in cargo])):
-        if len(frame) != 16 or any(len(row) != 16 for row in frame):
-            raise ValueError('Expected 16x16 object')
-        for j,data in zip((0,1,16,17), split(frame)):
-            objects[i*2+j] = data
-    assets['obj'] = b''.join(objects)
+    assets['obj'] = object_sheet((ship, ship[:13]+ship[11:14], cargo,
+                                  [s.replace('7','8') for s in cargo]))
     return assets
 
 

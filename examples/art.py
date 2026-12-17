@@ -1,63 +1,19 @@
 """Reef Run. Draw original art and encode SNES planar tiles."""
-import struct
 import sys
 from pathlib import Path
 
-HEX = '0123456789abcdefABCDEF'
+if __package__:
+    from .graphics import background, blank, map_data, object_sheet, palette_data, split, tile
+else:
+    from graphics import background, blank, map_data, object_sheet, palette_data, split, tile
+
 colors = ('091636 102453 163369 19477b 206594 2a95ad 65d9d4 bffff2 '
           'ffe483 ff9d47 ff0000 c03553 773668 291d49 fffcf1 ff7580')
-
-
-def bgr(color):
-    if len(color) != 6 or any(c not in HEX for c in color):
-        raise ValueError("Expected six RGB hex digits")
-    return sum((int(color[i:i+2], 16) >> 3) << (5*i//2) for i in (0,2,4))
-
-
-def palette_data(entries):
-    if len(entries) != 16:
-        raise ValueError("Expected a 16-color palette")
-    return struct.pack('<16H', *map(bgr, entries))
-
-
-
-def encode(rows):
-    if len(rows) != 8 or any(len(row) != 8 or any(c not in HEX for c in row)
-                             for row in rows):
-        raise ValueError("Expected an 8x8 tile of hexadecimal color indices")
-    return bytes(sum(((int(c,16) >> plane) & 1) << (7-x)
-                     for x,c in enumerate(row))
-                 for pair in (0,2) for row in rows for plane in (pair,pair+1))
-
-
-def split(rows):
-    if not rows or len(rows) > 256 or len(rows) % 8:
-        raise ValueError("Height must be 8..256 pixels in steps of eight")
-    width = len(rows[0])
-    if not 8 <= width <= 256 or width % 8 or any(len(r) != width for r in rows):
-        raise ValueError("Rows must have the same width, 8..256 pixels in steps of eight")
-    return [encode([r[x:x+8] for r in rows[y:y+8]])
-            for y in range(0,len(rows),8) for x in range(0,len(rows[0]),8)]
-
-blank = bytes(32)
-
-
-def tile(tiles, data):
-    if data not in tiles:
-        if len(tiles) >= 256:
-            raise ValueError("Exceeded 256 unique background tiles including blank")
-        tiles.append(data)
-    return tiles.index(data)
 
 
 def generate():
     assets = {"pal": palette_data(colors.split())}
     tiles = [blank]
-
-    def save(name, screen):
-        if len(screen) != 1024:
-            raise ValueError("Expected a 32x32 map")
-        assets[name] = struct.pack('<1024H', *screen)
 
     # Seamless reef silhouette, sunbeams, bubbles and branching coral.
     sea = []
@@ -83,7 +39,7 @@ def generate():
                 col = 6
             row += format(col,'x')
         sea.append(row)
-    save('sea', [tile(tiles, t) for t in split(sea)] + [0]*128)
+    assets['sea'] = background(tiles, sea)
 
     font = dict(zip('ACEFGHILNOPRSTUWY3', [
         '699f9','78887','f8e8f','f8e88','78b97','99f99','e444e','8888f',
@@ -111,7 +67,7 @@ def generate():
                 raise ValueError("Text exceeds visible screen")
             for i,t in enumerate(split(art)):
                 screen[(top+i//w)*32+16-w//2+i%w] = tile(tiles, t)
-        save(name, screen)
+        assets[name] = map_data(screen, tiles)
     assets['bg'] = b''.join(tiles)
 
     fish = """
@@ -150,15 +106,9 @@ def generate():
     00ddd000000ddd00
     0000000000000000
     """.split()
-    objects = [blank]*32
-    for i,rows in enumerate((fish,['000'+s[3:] if y in (5,6,9,10) else s.replace('99','ff')
-                                  for y,s in enumerate(fish)],
-                             star, [s.replace('8','e') for s in star])):
-        if i >= 8 or len(rows) != 16 or any(len(row) != 16 for row in rows):
-            raise ValueError("Object sheet holds up to eight 16x16 frames")
-        for j,data in zip((0,1,16,17),split(rows)):
-            objects[i*2+j] = data
-    assets['obj'] = b''.join(objects)
+    swimming = ['000'+s[3:] if y in (5,6,9,10) else s.replace('99','ff')
+                for y,s in enumerate(fish)]
+    assets['obj'] = object_sheet((fish, swimming, star, [s.replace('8','e') for s in star]))
     return assets
 
 

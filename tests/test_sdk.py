@@ -73,6 +73,28 @@ class SDKTests(unittest.TestCase):
         cfg.write_text(cfg.read_text().replace("    HEADER:", "    EXTRA: load = ROM;\n    HEADER:"))
         self.assertIn("two linked segments", self.cli("build", self.project, ok=False)["error"])
 
+    def test_partial_and_redirected_runtime(self):
+        runtime = self.project / "runtime.inc"
+        runtime.unlink()
+        self.assertIn("runtime.inc", self.cli("build", self.project, ok=False)["error"])
+        runtime.symlink_to(self.workspace / "missing")
+        self.assertIn("regular file", self.cli("build", self.project, ok=False)["error"])
+
+    @needs_cc65
+    def test_shared_files_are_local_snapshots(self):
+        for name in ("runtime.inc", "graphics.py"):
+            source = self.project / name
+            self.assertFalse(source.samefile(ROOT / "examples" / name))
+            original = source.read_bytes()
+            source.write_bytes(original + b"\ninvalid syntax here\n")
+            self.cli("build", self.project, ok=False)
+            source.write_bytes(original)
+        report = self.cli("build", self.project)
+        self.assertEqual(report["sha256"], BASELINE)
+        for name in ("runtime.inc", "graphics.py"):
+            digest = hashlib.sha256((self.project / name).read_bytes()).hexdigest()
+            self.assertEqual(report["sources"][name], digest)
+
     def test_file_types(self):
         source = self.project / "game.s"
         source.unlink()

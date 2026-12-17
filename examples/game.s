@@ -1,5 +1,3 @@
-.setcpu "65816"
-.smart
 ; Direct page, bank 0
 px = 0
 py = 1
@@ -8,138 +6,13 @@ score = 3
 screen = 4
 tick = 5
 scroll = 6
-held = 7
-pressed = 8
-beat = 9
-note = 10
 ; BG1 map addresses in $400-word units, already shifted for BG1SC
 TITLE = $14
 PLAY = $18
 PAUSE = $1c
 WIN = $20
 
-.macro transfer reg, source, length, mode
-    lda #mode
-    sta $4300
-    lda #reg
-    sta $4301
-    ldx #source
-    stx $4302
-    stz $4304
-    ldx #length
-    stx $4305
-    lda #1
-    sta $420b
-.endmacro
-
-.macro vram address, source, length
-    ldx #address
-    stx $2116
-    transfer $18, source, length, 1
-.endmacro
-
-.segment "CODE"
-reset:
-    sei
-    clc
-    xce
-    cld
-    rep #$38
-    ldx #$1fff
-    txs
-    lda #0
-    tcd
-    sep #$20
-    lda #$80
-    sta $2100
-    stz $4200
-    stz $420c
-    stz $420b
-    stz $2106
-    stz $210b
-    stz $212d
-    stz $212e
-    stz $212f
-    stz $2130
-    stz $2131
-    stz $2133
-    ldx #$0d
-@offsets:
-    stz $2100,x
-    stz $2100,x
-    inx
-    cpx #$11
-    bne @offsets
-    lda #1
-    sta $2105
-    lda #2
-    sta $2101
-    lda #$10
-    sta $2108
-    lda #$13
-    sta $212c
-    lda #$80
-    sta $2115
-    vram 0, background, maps-background
-    vram $1000, maps, objects-maps
-    vram $4000, objects, endobj-objects
-    stz $2121
-    transfer $22, palette, 32, 0
-    lda #128
-    sta $2121
-    transfer $22, palette, 32, 0
-
-    ; Hide unused sprites, set large size bits for the first two.
-    stz $2102
-    stz $2103
-    ldx #128
-    lda #240
-@hide:
-    stz $2104
-    sta $2104
-    stz $2104
-    stz $2104
-    dex
-    bne @hide
-    lda #10
-    sta $2104
-    ldx #31
-@small:
-    stz $2104
-    dex
-    bne @small
-    jsr upload
-    lda #1
-    sta $4200
-    stz held
-    jsr init
-frame:
-    bit $4212
-    bmi frame
-@wait:
-    bit $4212
-    bpl @wait
-    ; Allow auto-joypad read to begin before polling busy.
-    ldx #100
-@delay:
-    dex
-    bne @delay
-@busy:
-    lda $4212
-    and #1
-    bne @busy
-    lda held
-    eor #$ff
-    and $4219
-    sta pressed
-    lda $4219
-    sta held
-    stz $2140
-    jsr update
-    jsr draw
-    lda #15
-    sta $2100
-    bra frame
+.include "runtime.inc"
 
 init:
     lda #TITLE
@@ -304,7 +177,9 @@ draw:
 targetX: .byte 192,128,64,0
 targetY: .byte 112,48,160,240
 trap: jmp reset
+audio_driver
 .include "sound.inc"
+sequencer STEP_FRAMES
 palette: .incbin "pal"
 background: .incbin "bg"
 maps:

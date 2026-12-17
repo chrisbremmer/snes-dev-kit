@@ -1,16 +1,29 @@
-# Reef Run asset budgets
+# Starter graphics budgets
 
-[art.py](../examples/art.py) turns trusted Python source into a dictionary of binary assets. Calling `generate()` keeps everything in memory until validation completes. Running the script writes those bytes to the supplied build directory. Never execute an unknown generator. There is no external image decoder here.
+[Reef Run](../examples/art.py) and [Orbit Drop](../examples/orbit/art.py) share [graphics.py](../examples/graphics.py). Each trusted art generator returns binary assets from `generate()` and writes them only after conversion succeeds. The SDK copies the graphics module next to the project's generator so an independent game can evolve its own artwork. There is no external image decoder here.
 
-| Asset | Current bytes | Starter limit |
-|---|---:|---|
-| Palette | 32 | 16 six-digit RGB colors, truncated to 5 bits per channel |
-| Background graphics | 5,536 | 173 of 256 unique 4bpp tiles, including blank tile zero |
-| Sea and four screen maps | 10,240 | 32 × 32 16-bit entries per map |
-| Object graphics | 1,024 | One 16 × 2 tile sheet, room for eight 16 × 16 frames |
+For direct in-tree generation use `python3 -m examples.orbit.art OUTPUT` or `python3 -m examples.art OUTPUT` from the repository root with a fresh existing output directory. Running the nested Orbit file by path omits its shared module. Generated projects can run `python3 art.py OUTPUT` directly.
 
-These limits follow the demo layout. Budget the maps separately for ROM storage and active VRAM. Changing animation frames also requires updating assembly indices. The generator cannot establish scanline timing or sprite visibility.
+| Asset | Reef Run bytes | Orbit Drop bytes | Starter limit |
+|---|---:|---:|---|
+| Palette | 32 | 32 | 16 six-digit RGB colors, truncated to 5 bits per channel |
+| Background graphics | 5,536 | 7,360 | 256 unique 4bpp tiles, including blank tile zero |
+| Screen maps | 10,240 | 12,288 | 32 × 32 16-bit entries per map |
+| Object graphics | 1,024 | 1,024 | One 16 × 2 tile sheet with room for eight 16 × 16 frames |
 
-For new artwork, supply rectangular rows of hexadecimal palette indices. Each axis must be divisible by eight and within 8–256 pixels. Each 8 × 8 tile encodes to 32 bytes, with bit planes 0/1 followed by 2/3 and the left pixel in the high bit. Background deduplication reuses exact matches. Edit the glyph table before using new characters. Keep text on the visible 32 × 28 tile area.
+## Draw a new background
 
-Run `python3 -O -m unittest discover -s tests -p test_art.py` to check packing, invalid geometry, palette errors, deduplication at capacity and current layout with assertions disabled. Repeat the full build and emulator checks after editing. Review any change in tile count or captured baseline before adjusting fixtures.
+```python
+from graphics import background, blank
+
+tiles = [blank]
+rows = ["".join("1" if (x+y) % 8 else "2" for x in range(256)) for y in range(224)]
+screen = background(tiles, rows)
+pattern_bytes = b"".join(tiles)
+```
+
+Pass the same tile list to each background in a game. The visible 256 × 224 area fills the first 28 map rows. The remaining four rows use blank tile zero. Exact duplicates share a tile ID. For smaller patches, `split` accepts rectangular rows of hexadecimal palette indices between 8 and 256 pixels on each axis, divisible by eight. Each tile uses 32 bytes with bit planes 0/1 followed by 2/3, left pixel in the high bit. Use `tile` to allocate an index and `map_data` to validate and pack the full 1,024-index map. Both templates use one palette and unflipped maps. Edit the game-specific glyph table before using new characters.
+
+For sprites, `object_sheet` places the four tiles of a frame at offsets 0, 1, 16 and 17 relative to the frame's first tile. A new frame starts two tiles to the right. Update the assembly indices when changing animation layout. The generator cannot establish scanline timing or sprite visibility.
+
+Run `python3 -O -m unittest discover -s tests -p test_art.py` to check plane order, invalid geometry, palette errors, map padding, object packing, deduplication and both layouts with assertions disabled. Repeat the build and emulator checks after editing. Review any change in tile count or captured baseline before adjusting fixtures.

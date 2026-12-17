@@ -19,6 +19,7 @@ else:
 KIT = Path(__file__).resolve().parents[1]
 CC65 = KIT / "toolchains/cc65"
 REVISION = "02647328e9d19ca765c3b209f619b0320335f2f0"
+TEMPLATES = {'reef': KIT / 'examples', 'orbit': KIT / 'examples/orbit'}
 SOURCES = ("game.s", "sound.inc", "art.py", "lorom.cfg")
 
 
@@ -65,13 +66,13 @@ def project_sources(project):
     return {name: read_file(project / name, 1024 * 1024) for name in SOURCES}
 
 
-def new_project(project):
-    files = project_sources(KIT / "examples")
+def new_project(project, template="reef"):
+    files = project_sources(TEMPLATES[template])
     project.mkdir()
     for name, data in files.items():
         (project / name).write_bytes(data)
     (project / ".gitignore").write_text("/build/\n*.sfc\n*.srm\n*.sav\n__pycache__/\n")
-    return {"project": str(project.resolve()), "sources": list(files)}
+    return {"template": template, "project": str(project.resolve()), "sources": list(files)}
 
 
 def publish(directory, name, data):
@@ -90,18 +91,36 @@ def publish(directory, name, data):
         return target
 
 
+def linker_usage(map_text):
+    """Account for actual occupied bytes, including trailing $ff asset data."""
+    _, marker, segments = map_text.partition("Segment list:\n")
+    rows = segments.split("\n\n", 1)[0].splitlines()[3:]
+    if not marker or len(rows) != 2:
+        raise ValueError("Expected exactly two linked segments")
+    code = rows[0].split()
+    header = rows[1].split()
+    if (len(code) != 5 or code[:2] != ["CODE", "008000"] or
+            header[:4] != ["HEADER", "00FFC0", "00FFFF", "000040"]):
+        raise ValueError("Expected CODE at $8000 and HEADER at $FFC0")
+    used = int(code[3], 16)
+    capacity = 0xFFC0 - 0x8000
+    if not 0 < used <= capacity or 0x8000 + used - 1 != int(code[2], 16):
+        raise ValueError("Unexpected CODE size or address range")
+    return {"code_bytes": used, "remaining_bytes": capacity - used, "header_bytes": 64}
+
+
 def compile_rom(work, files):
     for name, data in files.items():
         (work / name).write_bytes(data)
     run([sys.executable, "-I", "art.py", "."], work)
     run([CC65 / "bin/ca65", "-o", "game.o", "game.s"], work)
-    run([CC65 / "bin/ld65", "-C", "lorom.cfg", "-o", "game.bin", "game.o"], work)
+    run([CC65 / "bin/ld65", "-C", "lorom.cfg", "-m", "game.map", "-o", "game.bin", "game.o"], work)
     image = bytearray(read_file(work / "game.bin", 32768))
     if len(image) != 32768 or image[0x7fdc:0x7fe0] != b"\xff\xff\0\0":
         raise ValueError("Expected a 32 KiB image with checksum placeholders")
     checksum = sum(image) & 65535
     struct.pack_into("<HH", image, 0x7fdc, checksum ^ 65535, checksum)
-    return bytes(image)
+    return bytes(image), linker_usage(read_file(work / "game.map", 1024 * 1024).decode())
 
 
 def build(project):
@@ -112,14 +131,14 @@ def build(project):
     if out.is_symlink():
         raise ValueError("Refusing symlinked build directory")
     with TemporaryDirectory() as a, TemporaryDirectory() as b:
-        data = compile_rom(Path(a), files)
-        if data != compile_rom(Path(b), files):
+        data, usage = compile_rom(Path(a), files)
+        if (data, usage) != compile_rom(Path(b), files):
             raise ValueError("Independent builds differ")
     report = inspect_rom(data)
     digest = report["sha256"]
     sources = {name: hashlib.sha256(src).hexdigest() for name, src in files.items()}
     artifact = publish(out, digest + ".sfc", data)
-    return {"sha256": digest, "artifact": str(artifact), "inspection": report,
+    return {"sha256": digest, "artifact": str(artifact), "inspection": report, "linker": usage,
             "toolchain": toolchain, "sources": sources}
 
 
@@ -127,7 +146,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("doctor", help="check the local assembly toolchain")
-    commands.add_parser("new", help="create an editable Reef Run copy").add_argument("directory", type=Path)
+    new = commands.add_parser("new", help="create an editable starter game")
+    new.add_argument("directory", type=Path)
+    new.add_argument("--template", choices=TEMPLATES, default="reef")
     commands.add_parser("build", help="execute trusted project source twice").add_argument("directory", type=Path)
     commands.add_parser("inspect", help="validate a headerless ROM").add_argument("file", type=Path)
     args = parser.parse_args()
@@ -135,7 +156,7 @@ def main():
         if args.command == "doctor":
             result = doctor()
         elif args.command == "new":
-            result = new_project(args.directory)
+            result = new_project(args.directory, args.template)
         elif args.command == "build":
             result = build(args.directory)
         else:

@@ -38,6 +38,41 @@ class SDKTests(unittest.TestCase):
         self.cli("new", self.project, ok=False)
         self.assertEqual(source.read_text(), "local changes")
 
+    def test_template_is_a_fixed_choice(self):
+        target = self.workspace / "outside"
+        result = subprocess.run([sys.executable, SDK, "new", target, "--template", "../examples"],
+                                cwd=self.workspace, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(target.exists())
+
+    @needs_cc65
+    def test_orbit_template(self):
+        space = self.workspace / "space"
+        self.assertEqual(self.cli("new", space, "--template", "orbit")["template"], "orbit")
+        result = self.cli("build", space)
+        self.assertEqual(result["inspection"]["title"], "ORBIT DROP")
+        self.assertEqual(sum(result["linker"].values()), 32768)
+
+    @needs_cc65
+    def test_map_distinguishes_data_from_fill(self):
+        first = self.cli("build", self.project)
+        self.assertEqual(first["linker"], {
+            "code_bytes": 0x45B6, "remaining_bytes": 0x7FC0 - 0x45B6, "header_bytes": 64,
+        })
+        with (self.project / "game.s").open("a") as asm:
+            asm.write('\n.segment "CODE"\n.byte $ff\n')
+        second = self.cli("build", self.project)
+        self.assertEqual(first["sha256"], second["sha256"])
+        self.assertEqual(second["linker"]["remaining_bytes"], first["linker"]["remaining_bytes"] - 1)
+
+    @needs_cc65
+    def test_unsupported_map_rejected(self):
+        with (self.project / "game.s").open("a") as asm:
+            asm.write('\n.segment "EXTRA"\n.byte 0\n')
+        cfg = self.project / "lorom.cfg"
+        cfg.write_text(cfg.read_text().replace("    HEADER:", "    EXTRA: load = ROM;\n    HEADER:"))
+        self.assertIn("two linked segments", self.cli("build", self.project, ok=False)["error"])
+
     def test_file_types(self):
         source = self.project / "game.s"
         source.unlink()

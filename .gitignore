@@ -1,0 +1,41 @@
+# Personal settings and credentials
+.DS_Store
+.env
+.env.*
+!.env.example
+.local/
+.private/
+*.key
+*.pem
+*.p12
+*.log
+*.trace
+# Local builds, tools, captured output and caches
+/build/
+/dist/
+/artifacts/
+/captures/
+/toolchains/
+**/.cache/
+**/__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+target/
+DerivedData/
+# Keep compiled cartridges, BIOS images, SRAM and emulator snapshots private
+*.[sS][fF][cC]
+*.[sS][mM][cC]
+*.[sS][rR][mM]
+*.[sS][aA][vV]
+*.sav.*
+*.sram
+*.rtc
+*.state
+*.state.*
+*.bst
+*.rom
+*.bios
+*.fig
+*.zip
+*.7z

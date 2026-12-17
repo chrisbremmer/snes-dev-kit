@@ -1,0 +1,5 @@
+# Architecture decisions
+
+[0001 · Repository and workspace boundaries](0001-repository-scope.md)
+
+For each consequential decision, add a numbered Markdown file with its date, status, context, considered options, supporting sources or test results, decision, tradeoffs and conditions for revisiting. Keep provisional recommendations distinguishable from accepted decisions.

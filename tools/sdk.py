@@ -259,6 +259,9 @@ def main():
     diag.add_argument("--play", action="store_true", help="also check preview dependencies")
     commands.add_parser("status", help="show project and last tested build").add_argument("directory", type=Path)
     commands.add_parser("reopen", help="play the last passing ROM without rebuilding").add_argument("directory", type=Path)
+    projects = commands.add_parser("projects", help="list or inspect explicitly selected games")
+    projects.add_argument("directories", nargs="+")
+    projects.add_argument("--id", help="inspect one listed project ID")
     new = commands.add_parser("new", help="create an editable starter game")
     new.add_argument("directory", type=Path)
     new.add_argument("--template", choices=TEMPLATES, default="reef")
@@ -285,6 +288,16 @@ def main():
                     print(json.dumps({"schema": 1, "ok": False, **result,
                                       "error": "Check preview dependencies"}))
                     return 1
+        elif args.command == "projects":
+            if __package__:
+                from .catalog import Catalog
+            else:
+                from catalog import Catalog
+            try:
+                catalog = Catalog(args.directories)
+                result = catalog.list_projects() if args.id is None else catalog.inspect_project(args.id)
+            except (OSError, ValueError, RuntimeError) as exc:
+                raise ValueError("Check project folders, IDs and local evidence") from exc
         elif args.command == "status":
             result = status(args.directory)
         elif args.command == "reopen":

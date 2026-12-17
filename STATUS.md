@@ -43,6 +43,12 @@ Run `python3 tools/review.py --both` with the optional second core installed. On
 
 The [Codex skill](.agents/skills/snes-starter/SKILL.md) passed structural validation. Fresh-session invocation and plugin installation remain untested.
 
+## C movement trial
+
+On the baseline Mac, `make -C toolchains/cc65 -j4 cc65` and `python3 tools/compare_c.py --both` rebuilt both variants twice. The [hybrid](experiments/orbit-c/README.md) SHA-256 was `91f24ef1534d6df43f4f1b6f4caca27bcc745fa39e836bddeb39def8bdbb3066`. Linked CODE used 21,689 bytes with 11,015 free. The original Orbit Drop hash above stayed unchanged.
+
+Within each core, the 492 host video frames and 16 checkpoint records agreed across variants. Both passed the PCM signal check. Audio identity, CPU timing and physical behavior remain untested. See `artifacts/<hybrid SHA-256>/comparisons/<run>/comparison.json` for video digests, source hashes, tools and budgets. [Decision](docs/decisions/0005-c-movement.md)
+
 ## Next milestone and risk register
 
 [Multi-console buying review](docs/multi-console.md) recommends MiSTER Pi Turbo first for expansion. Original hardware remains a separate qualification step.
@@ -51,7 +57,7 @@ The [Codex skill](.agents/skills/snes-starter/SKILL.md) passed structural valida
 
 | Risk | Next gate |
 |---|---|
-| Two trusted examples cannot establish a general SDK | Compare a C gameplay experiment against the shared assembly runtime for size, tooling, timing and licensing. |
+| Two trusted examples cannot establish a general SDK | Measure a larger C loop, stack use and frame timing before expanding the interface. |
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Review session lifetime before adding client controls. Keep the MCP prototype read-only. |
 | Prices, firmware, USB behavior and save flushing vary | Extend recovery tests across process restarts with simulated storage. Require separate approval for qualification. |

@@ -20,7 +20,7 @@ Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 
 | Codex and MCP | A repository skill guides local authoring. The read-only MCP prototype lists starters and inspects the two reference builds. No packaged plugin yet. |
 | Hardware | MiSTer transfer and recovery tests run in memory. Physical deployment, cartridge boot and save persistence remain unverified. |
 
-**Next up** is comparing a small C gameplay routine with the shared assembly runtime for code size, timing, tooling and licensing. The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
+**Latest experiment** · [Orbit Drop movement in C](experiments/orbit-c/README.md) matched the assembly version’s video across 492 steps on each emulator. It used ten more bytes. [Assembly remains the default](docs/decisions/0005-c-movement.md). The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
 
 ## Play your first game
 

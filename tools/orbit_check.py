@@ -79,11 +79,17 @@ def capture(name, path, out):
     machine = Emulator(name, rom)
     report["rate"] = machine.rate
     frames = {}
+    video = hashlib.sha256()
+    step = 0
     peak = 0
     try:
         for scene, mask, count in ROUTE:
             for _ in range(count):
                 raw = machine.step(mask)
+                step += 1
+                if len(raw) < VIDEO_BYTES:
+                    raise ValueError(f"Missing video frame {step}")
+                video.update(raw[:VIDEO_BYTES])
                 samples = memoryview(raw[VIDEO_BYTES:]).cast("h")
                 peak = max(peak, max(map(abs, samples), default=0))
             frames[scene] = raw[:VIDEO_BYTES]
@@ -92,6 +98,7 @@ def capture(name, path, out):
             (out / (scene + ".png")).write_bytes(image)
             trace.append({"scene": scene, "pad": mask, "frames": count,
                           "png_sha256": sha(image), "red_x": x})
+        report["video_sha256"] = video.hexdigest()
         report["peak"] = peak
         if peak < 100:
             raise ValueError("Expected audible PCM output")

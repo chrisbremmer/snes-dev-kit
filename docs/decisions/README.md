@@ -9,3 +9,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0003 · Project HQ and independent review](0003-project-hq.md)
 
 [0004 · Self-contained starter snapshots](0004-starter-snapshots.md)
+
+[0005 · Keep C movement experimental](0005-c-movement.md)

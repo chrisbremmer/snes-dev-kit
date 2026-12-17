@@ -1,19 +1,15 @@
 """Reef Run local emulator and regression driver. Run from repository root."""
 import argparse
-import ctypes as c
 import hashlib
 import json
 import platform
-import struct
 import subprocess
 import sys
-import zlib
 from pathlib import Path
 
 from cartridge import inspect_rom
 
-cores = {'snes9x': 'snes9x/libretro/snes9x_libretro.dylib',
-         'bsnes': 'bsnes-mercury/bsnes_mercury_accuracy_libretro.dylib'}
+from emulation import Emulator, cores, png
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('action', choices=('test','play'))
@@ -34,34 +30,11 @@ digest = info['sha256']
 check = info['header']['checksum']
 reset = info['header']['reset']
 
-emulator = c.CDLL(str(core.resolve()), mode=c.RTLD_GLOBAL)
-host = c.CDLL(str(Path('build/core.dylib').resolve()))
-rate = host.boot(rom)
-if rate <= 0:
-    raise RuntimeError("Emulator rejected ROM")
-buf = c.create_string_buffer(256*224*2 + 8192)
+emulator = Emulator(name, rom)
+rate = emulator.rate
+step = emulator.step
 print(name, rate, digest, flush=True)
 
-def step(mask):
-    size = host.step(mask, buf)
-    return buf[:size]
-
-def png(raw):
-    def chunk(tag, data):
-        return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag+data))
-    pixels = memoryview(raw)[:256*224*2].cast('H')
-    rows = bytearray()
-    red = []
-    for i, p in enumerate(pixels):
-        if i % 256 == 0:
-            rows.append(0)
-        r, g, b = (p >> 11)*255//31, ((p >> 5)&63)*255//63, (p&31)*255//31
-        rows.extend((r,g,b))
-        if r > 220 and g < 48 and b < 48:
-            red.append(i % 256)
-    header = struct.pack('>IIBBBBB',256,224,8,2,0,0,0)
-    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR',header) + chunk(b'IDAT',zlib.compress(rows))
-            + chunk(b'IEND',b'')), min(red, default=None)
 
 def test():
     import tempfile
@@ -143,49 +116,6 @@ def test():
 if args.action == 'test':
     test()
 
-def play():
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-    import secrets
-    import html
-    token = secrets.token_urlsafe()
-    page = Path('tools/play.html').read_text().replace('RATE',str(rate)).replace('DIGEST',digest[:12])
-    if info['title'] != 'REEF RUN':
-        page = page.replace('Reef Run', html.escape(info['title']))
-    class Handler(BaseHTTPRequestHandler):
-        timeout = 3
-
-        def log_message(self,*args):
-            pass
-
-        def send(self, data, mime):
-            self.send_response(200)
-            self.send_header('Content-Type', mime)
-            self.send_header('Cache-Control','no-store')
-            self.send_header('X-Frame-Options','DENY')
-            self.send_header('Content-Length',str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-
-        def do_GET(self):
-            if self.path != '/' or self.headers.get('Host') != hostport:
-                return self.send_error(404)
-            self.send(page.encode(),'text/html; charset=utf-8')
-
-        def do_POST(self):
-            if (self.headers.get('Origin') != 'http://'+hostport or
-                self.headers.get('Host') != hostport or
-                self.headers.get('X-Session') != token or
-                self.path != '/' or self.headers.get('Content-Length') != '1'):
-                return self.send_error(403)
-            pad = self.rfile.read(1)
-            if not pad:
-                return self.send_error(400)
-            self.send(step(pad[0]),'application/octet-stream')
-
-    with HTTPServer(('127.0.0.1',0),Handler) as server:
-        hostport = '127.0.0.1:'+str(server.server_port)
-        print('http://'+hostport+'/#'+token,flush=True)
-        server.serve_forever()
-
 if args.action == 'play':
-    play()
+    from preview import serve
+    serve(emulator)

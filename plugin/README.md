@@ -12,7 +12,7 @@ python3 tools/check_codex.py --plugin
 
 The check creates a temporary game and a temporary Codex home. It adds a local marketplace, installs the plugin, checks the cached files and enabled skill, discovers five tools and calls both project tools in an ephemeral CLI app-server thread. It runs no model turn and removes the temporary home on exit. The original `python3 tools/check_codex.py` checks the standalone bridge separately.
 
-Tested with Codex CLI 0.178.0 on Apple Silicon. Desktop activation, automatic model routing and upgrades of existing installations remain unverified.
+Tested with Codex CLI 0.178.0 on Apple Silicon. Desktop activation, automatic model routing and in-place version upgrades remain unverified.
 
 ## Inspect a private local package
 
@@ -23,6 +23,12 @@ python3 tools/stage_plugin.py
 The printed path is a fresh local marketplace under ignored `build/`. Staging makes no settings changes. To include project inspection, append `--project ../my-game` for each trusted SDK project you intend to expose. Without any selections, only the three starter tools are available.
 
 Review the generated files under `plugins/snes-dev-kit/` before use. The manifest references the skill and the read-only MCP command. The adjacent `kit.json` points the cached skill back to the checkout. Paths in this package are machine-specific. **Keep the stage private.** Keep the kit and selected project paths trusted and stable for the life of the configuration. The bridge resolves folders on every startup. Restaging alone does not refresh an installed cache. No public release or persistent install is performed here.
+
+## Refresh selected games
+
+Run `python3 tools/check_refresh.py` to rehearse a selection change inside a single disposable home. It installs a stage for Reef Run, starts a client and checks that Orbit Drop is unavailable. It closes that client, removes the temporary plugin and marketplace registration, then adds a new local stage and reinstalls the same version. A fresh client must see only Orbit Drop and reject the old ID. The script never targets a regular installation.
+
+Each newly staged launcher records the expected UUID alongside each selected folder. Replacing a folder with a different game blocks the bridge on restart. A copy retaining the UUID represents the same logical game. The checks assume trusted local paths. Old cached launchers do not acquire pins by restaging. A fresh installation and restart are required to use updated arguments. [Selection policy](../docs/decisions/0008-project-selection.md)
 
 ## Authoring trial
 

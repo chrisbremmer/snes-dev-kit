@@ -71,6 +71,10 @@ The [temporary installation check](plugin/README.md) passed with Codex CLI 0.178
 
 Separately, a Codex agent used the repository skill to create Dusk Drop from Orbit Drop in a disposable project. The ROM SHA-256 was `72463ab10328c347741f5e8b582fa9f3af25cd7102a219750bb825ad393c1aa0` with 10,543 linked bytes free. On the baseline Mac, SDK test ran [five assertions](plugin/dusk-playtest.json) in bsnes. An idle failure preserved the passing selection. SDK reopen served the tested ROM in the Codex browser. Start, Right and reset were visible. The scratch project and evidence remain local.
 
+## Changing plugin selections
+
+Codex CLI 0.178.0 passed `python3 tools/check_refresh.py`. The same disposable home switched between distinct projects by reinstalling a local stage and reopening the client. Each client rejected the other project's ID. A separate staged launcher test rejected a replacement project at the previous path. The dual-core review passed 88 tests. This is a same-version reinstall. Live reload and persistent desktop upgrades remain untested.
+
 ## Next milestone and risk register
 
 [Multi-console buying review](docs/multi-console.md) recommends MiSTER Pi Turbo first for expansion. Original hardware remains a separate qualification step.

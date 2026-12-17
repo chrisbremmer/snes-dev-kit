@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Pinned staged project UUIDs across bridge restarts and tested same-version plugin reselection in a disposable home.
+
 - Staged a local Codex plugin, tested temporary installation and verified a faster Orbit Drop variant using the repository skill.
 
 - Added explicit project selection to the SDK and MCP bridge. Verified discovery and inspection with an isolated Codex CLI app server.

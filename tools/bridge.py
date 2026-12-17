@@ -176,7 +176,11 @@ def serve(stream, catalog=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--project", action="append", help="explicit trusted project folder, up to 16")
+    parser.add_argument("--project-id", action="append",
+                        help="pin each project UUID in folder order, all or none")
     args = parser.parse_args()
+    if args.project_id and len(args.project_id) != len(args.project or []):
+        parser.error("Expected one project ID per selected folder")
     catalog = None
     if args.project:
         if __package__:
@@ -185,6 +189,10 @@ if __name__ == "__main__":
             from catalog import Catalog
         try:
             catalog = Catalog(args.project)
+            if args.project_id:
+                current = [item["id"] for item in catalog.list_projects()["projects"]]
+                if args.project_id != current:
+                    parser.error("Selected project identities changed. Review folders before restaging.")
         except (OSError, ValueError, RuntimeError):
             parser.error("Choose 1–16 distinct trusted project folders with valid snes.json identities")
     serve(sys.stdin.buffer, catalog)

@@ -28,10 +28,12 @@ class CatalogTests(unittest.TestCase):
         self.a = new_project(self.first)["metadata"]
         self.b = new_project(self.second, "orbit")["metadata"]
 
-    def exchange(self, paths, *calls, invalid=False):
+    def exchange(self, paths, *calls, invalid=False, pins=()):
         args = [sys.executable, "-B", ROOT / "tools/bridge.py"]
         for path in paths:
             args.extend(["--project", path])
+        for identity in pins:
+            args.extend(["--project-id", identity])
         messages = [
             {"id": 1, "method": "initialize", "params": {
                 "protocolVersion": bridge.VERSION, "capabilities": {},
@@ -49,6 +51,9 @@ class CatalogTests(unittest.TestCase):
         if invalid:
             self.assertNotEqual(run.returncode, 0)
             self.assertEqual(run.stdout, "")
+            for identity in pins:
+                if identity:
+                    self.assertNotIn(identity, run.stderr)
             return
         self.assertEqual(run.returncode, 0, run.stderr)
         replies = [json.loads(line) for line in run.stdout.splitlines()]
@@ -97,6 +102,15 @@ class CatalogTests(unittest.TestCase):
         (self.second / "snes.json").write_text(json.dumps(self.a))
         for roots in ([self.first, self.second], [alias], [self.cwd], [""], [self.cwd / "missing"]):
             self.exchange(roots, invalid=True)
+
+    def test_ordered_project_pins(self):
+        paths = [self.first, self.second]
+        a, b = self.a["id"], self.b["id"]
+        _, (listed,) = self.exchange(paths, ("list_projects", {}), pins=[a, b])
+        self.assertEqual([p["id"] for p in self.content(listed)["projects"]], [a, b])
+        for roots, pins in [([], [a]), (paths, [a]), (paths, [a, b, a]),
+                            (paths, [b, a]), (paths, [a, ""]), (paths, [a, "bad-id"])]:
+            self.exchange(roots, invalid=True, pins=pins)
 
     def test_live_identity(self):
         catalog = Catalog([self.first])

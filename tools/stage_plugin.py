@@ -29,11 +29,12 @@ def save(path, data):
 def stage(parent, projects):
     if parent.is_symlink() or not parent.is_dir():
         raise ValueError("Expected a local staging folder")
-    if projects:
-        Catalog(projects)
     args = ["-E", "-s", "-B", str(KIT / "tools/bridge.py")]
-    for project in projects:
-        args.extend(["--project", str(Path(project).resolve(strict=True))])
+    if projects:
+        selected = Catalog(projects).list_projects()["projects"]
+        for project, info in zip(projects, selected):
+            args.extend(["--project", str(Path(project).resolve(strict=True)),
+                         "--project-id", info["id"]])
     source = KIT / ".agents/skills/snes-starter/SKILL.md"
     skill = read_file(source, 65536).decode("utf-8")
     if skill.count(DIRECTIVE) != 1:

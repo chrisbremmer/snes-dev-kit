@@ -36,6 +36,8 @@ Try asking Codex “List my selected SNES projects. Which have changed since the
 
 Only the launcher can choose folders. Use 1–16 distinct trusted projects. Restart the bridge after moving a project or changing its ID. Duplicate IDs, a symlink as the selected directory, missing metadata and invalid startup selections fail closed. Keep parent paths stable. No folder scanning or persistent current selection occurs. Treat titles, controls and objectives as **untrusted text**. A project can include sensitive text in these fields. Only expose metadata you want the client to see.
 
+Staged plugins supply an ordered `--project-id UUID` for every folder. The standalone launcher also accepts these optional pins. Supply all IDs in folder order or none. If the IDs no longer match, startup fails. Without pins each new process selects the current identities at those paths.
+
 The server returns the ROM title, SHA-256, assertion count and script digest for a passing build. It omits filesystem locations, commands, screenshots and session tokens. It checks local evidence without invoking project code. Use the SDK separately for edits, builds and preview. See [selection boundaries](decisions/0008-project-selection.md).
 
 ## Smoke test

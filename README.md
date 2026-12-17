@@ -94,7 +94,7 @@ Run `python3 tools/sdk.py projects ../my-game ../another-game` to list games by 
 
 ### Try the local plugin
 
-With Codex CLI installed, run `python3 tools/check_codex.py --plugin` to test the plugin in a disposable Codex home. The [plugin guide](plugin/README.md) includes an example prompt and a winning input sequence for a faster Orbit Drop variant. Your regular settings stay unchanged.
+With Codex CLI installed, run `python3 tools/check_codex.py --plugin` to test the plugin in a disposable Codex home. The [plugin guide](plugin/README.md) includes an example prompt and a winning input sequence for a faster Orbit Drop variant. Your regular settings stay unchanged. The [refresh check](plugin/README.md#refresh-selected-games) tests switching games and removing access to the previous selection.
 
 ## Explore the repository
 

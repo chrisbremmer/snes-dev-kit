@@ -1,20 +1,29 @@
-# Current status
+# Project HQ · 2026-12-17
 
-## Completed
+**First playable verified locally.** SNES Dev Kit remains provisional. No remote, public license, release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
-- Created an independent local repository with an initial charter, scope decision and research plan. No remote or public release.
-- Kept the working name SNES Dev Kit pending naming and licensing review.
+## Reef Run baseline
 
-## Next action for Project HQ
+Game source at e698757, test harness at 21683d3. macOS 27.2.1 arm64, Apple clang 21.0.0, Python 3.9.6, ca65 and ld65 V2.19 Git 0264732. Fresh project-local dependency fetch and rebuild in an isolated directory matched the working build. Two separate assemblies also compared equal. No cross-platform reproducibility claim.
 
-Read [the kickoff brief](docs/KICKOFF.md). Start parallel research, compare credible toolchains and emulators and choose a narrow first experiment. Produce the smallest source-built ROM that boots, then add visible movement and a repeatable controller test. Continue hardware and licensing research in parallel.
+- SHA-256 `bd4780741c23f0f3eb2283e03236782cf8d5b463404cac3ac1952fd6d904b6c4`
+- Headerless NTSC LoROM, 32,768 bytes, ROM only, no SRAM. Header title, mapping, size, cartridge type, reset range ($8000), checksum ($2791) and complement checked. Structural checks are specific to this example.
+- Run `tools/check.sh --both` after setup. Inspect private `artifacts/<sha256>/<core>/` for the ROM, PNGs, game.wav and trace.json. Each trace records frame counts per mask, leftmost bright red pixel, capture hashes, audio peak, environment, tool versions and binary hashes. Repeat runs replace the same digest/core evidence. The command sequence is in tools/check.sh.
+- The 16 captured scenes per core and WAVs matched their respective fresh runs. The two cores displayed YOU WIN with the same PNG SHA-256 `edcce9ad3109ffdb8464e5307a107e4aae17716fd84d9cdd463e51f9dce8a827`. Review pixel changes and PNG encoder differences before updating this baseline.
 
-## Open questions
+| Core | Idle x | Right 20 frames | Release 10 | Paused + Right | Win | Select then idle | PCM absolute peak |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| bsnes-mercury Accuracy 79d7f9de | 35 | 73 | 75 | 75 | 66 | 35 | 6341 |
+| Snes9x af870e0e | 35 | 75 | 75 | 75 | 66 | 35 | 6340 |
 
-- Which reproducible toolchain and emulator work best on Apple Silicon, and how portable are they?
-- Which hardware path supports documented host-controlled development, and what survives power loss?
-- Which dependencies can be distributed with an open SDK, and what obligations attach to games built with it?
+Independent replay confirmed movement, pause, resume and reset. Live Codex browser verified Start and Right on the audio build. A silent early SPC branch error and the initial Mercury frame-size rejection are resolved. Nonzero PCM tests signal presence only. Audio fidelity, browser latency, power-on variability, PAL, physical compatibility, persistent saves and deployment remain unqualified.
 
-## Evidence so far
+## Next milestone and risk register
 
-No compiler, ROM, emulator, hardware feature, cost estimate, license or purchase has been verified for this project. Replace this section with reproducible results and links to the evidence as work lands.
+| Risk | Next gate |
+|---|---|
+| A single trusted example cannot establish a general SDK | Add a project generator, doctor, resource reporting and immutable build history. Compare C gameplay against this trace. |
+| Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
+| Browser session and untrusted metadata could expose local controls | Keep preview input-only. Test authorization and path boundaries before MCP integration. |
+| Prices, firmware, USB behavior and save flushing vary | Buy nothing now. Model failures and recovery first. Require separate approval for qualification. |
+| Release identity and rights unresolved | Owner decisions on name, license and publication remain separate. |

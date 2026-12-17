@@ -2,7 +2,28 @@
 
 A working name for an independent, open-source project in development. The goal is to go from a new idea to a playable, original Super Nintendo or Super Famicom homebrew game with a reproducible local build, a controllable emulator and an optional path to compatible hardware.
 
-**Current stage** · Feasibility and first playable prototype. No toolchain, emulator or cartridge has been selected yet. There is no public release or license grant at this stage.
+**First playable on Apple Silicon** · [Reef Run](examples/README.md) is an original 32 KiB SNES game. No public release or license grant yet.
+
+## Play locally
+
+Start in a trusted checkout on an Apple Silicon Mac with Git, Apple clang, make and Python 3.9+ available. First setup needs GitHub access. Review [dependency terms](docs/software.md) before use. Setup fetches fixed Git commits, checks commit IDs and object integrity, then builds under ignored local directories. It does not verify publisher signatures. Use fresh dependency directories for a clean build.
+
+```sh
+tools/setup.sh
+tools/check.sh
+python3 tools/reef.py play
+```
+
+Open the printed private URL in one browser tab. **Enter** starts, pauses or resumes. **Arrow keys** swim. Collect three stars, then press **R** for the title. Click Start to enable browser audio if needed. Ctrl-C stops the server. Rebuild and relaunch after editing. The server holds the exact ROM loaded at launch. No cloud service or cartridge needed after setup.
+
+The check builds twice, compares bytes, validates the image and runs a scripted playthrough in bsnes-mercury Accuracy. Find the playable file in `build/reef.sfc` and evidence in `artifacts/<ROM SHA-256>/bsnes/`. For an optional **personal noncommercial** Snes9x comparison, use `tools/setup.sh --both` and `tools/check.sh --both`. See [verified results and limits](STATUS.md).
+
+## Research
+
+- [Hardware, US costs, USB, SD, standalone cartridges and saves](docs/hardware.md)
+- [Toolchains, consoles, asset and audio pipelines, emulators and licensing](docs/software.md)
+- [SDK, Codex, MCP, preview security and library boundaries](docs/clients.md)
+- [Local changes](CHANGELOG.md)
 
 ## Start here
 

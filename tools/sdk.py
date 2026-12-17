@@ -1,0 +1,151 @@
+"""Local command line for trusted, source-built ca65 starter games."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import stat
+import struct
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+if __package__:
+    from .cartridge import MAX_ROM_SIZE, inspect_rom
+else:
+    from cartridge import MAX_ROM_SIZE, inspect_rom
+
+KIT = Path(__file__).resolve().parents[1]
+CC65 = KIT / "toolchains/cc65"
+REVISION = "02647328e9d19ca765c3b209f619b0320335f2f0"
+SOURCES = ("game.s", "sound.inc", "art.py", "lorom.cfg")
+
+
+def read_file(path, limit):
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError(f"Expected a regular file: {path}")
+    with path.open("rb") as source:
+        data = source.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"{path.name} exceeds {limit} bytes")
+    return data
+
+
+def run(args, directory):
+    result = subprocess.run(args, cwd=directory, timeout=30, stdin=subprocess.DEVNULL,
+                            capture_output=True,
+                            env={"PATH": os.defpath, "LC_ALL": "C"})
+    message = (result.stdout or result.stderr).decode("utf-8", "replace").strip()
+    if result.returncode:
+        detail = message[-2048:] or f"exit {result.returncode}"
+        raise ValueError(f"{Path(args[0]).name} {' '.join(args[1:])} failed: {detail}")
+    return message
+
+
+def doctor():
+    if not (CC65 / ".git").is_dir() or run(["git", "rev-parse", "HEAD"], CC65) != REVISION:
+        raise ValueError("Missing or unexpected cc65 checkout. See tools/setup.sh")
+    run(["git", "diff", "--quiet", "HEAD", "--"], CC65)
+    versions = {}
+    for name in ("ca65", "ld65"):
+        binary = CC65 / "bin" / name
+        data = read_file(binary, 32 * 1024 * 1024)
+        version = run([binary, "-V"], CC65)
+        if not version.startswith(name + " ") or ("Git " + REVISION[:7]) not in version:
+            raise ValueError(f"Unexpected {name} version. Rebuild in a clean toolchain")
+        versions[name] = {"version": version, "sha256": hashlib.sha256(data).hexdigest()}
+    return {"cc65": REVISION, "tools": versions, "python": platform.python_version(),
+            "system": platform.system(), "machine": platform.machine()}
+
+
+def project_sources(project):
+    if project.is_symlink() or not project.is_dir():
+        raise ValueError("Choose a regular project directory")
+    return {name: read_file(project / name, 1024 * 1024) for name in SOURCES}
+
+
+def new_project(project):
+    files = project_sources(KIT / "examples")
+    project.mkdir()
+    for name, data in files.items():
+        (project / name).write_bytes(data)
+    (project / ".gitignore").write_text("/build/\n*.sfc\n*.srm\n*.sav\n__pycache__/\n")
+    return {"project": str(project.resolve()), "sources": list(files)}
+
+
+def publish(directory, name, data):
+    # Link a completed file on the same filesystem. Concurrent builders cannot
+    # replace each other's output, even if they finish at the same instant.
+    with TemporaryDirectory(dir=directory) as staging:
+        draft = Path(staging) / "draft"
+        draft.write_bytes(data)
+        draft.chmod(0o444)
+        target = directory / name
+        try:
+            os.link(draft, target)
+        except FileExistsError:
+            if read_file(target, len(data)) != data:
+                raise ValueError(f"Existing artifact differs: {target}")
+        return target
+
+
+def compile_rom(work, files):
+    for name, data in files.items():
+        (work / name).write_bytes(data)
+    run([sys.executable, "-I", "art.py", "."], work)
+    run([CC65 / "bin/ca65", "-o", "game.o", "game.s"], work)
+    run([CC65 / "bin/ld65", "-C", "lorom.cfg", "-o", "game.bin", "game.o"], work)
+    image = bytearray(read_file(work / "game.bin", 32768))
+    if len(image) != 32768 or image[0x7fdc:0x7fe0] != b"\xff\xff\0\0":
+        raise ValueError("Expected a 32 KiB image with checksum placeholders")
+    checksum = sum(image) & 65535
+    struct.pack_into("<HH", image, 0x7fdc, checksum ^ 65535, checksum)
+    return bytes(image)
+
+
+def build(project):
+    files = project_sources(project)
+    toolchain = doctor()
+    out = project.resolve() / "build"
+    out.mkdir(exist_ok=True)
+    if out.is_symlink():
+        raise ValueError("Refusing symlinked build directory")
+    with TemporaryDirectory() as a, TemporaryDirectory() as b:
+        data = compile_rom(Path(a), files)
+        if data != compile_rom(Path(b), files):
+            raise ValueError("Independent builds differ")
+    report = inspect_rom(data)
+    digest = report["sha256"]
+    sources = {name: hashlib.sha256(src).hexdigest() for name, src in files.items()}
+    artifact = publish(out, digest + ".sfc", data)
+    return {"sha256": digest, "artifact": str(artifact), "inspection": report,
+            "toolchain": toolchain, "sources": sources}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(required=True, dest="command")
+    commands.add_parser("doctor", help="check the local assembly toolchain")
+    commands.add_parser("new", help="create an editable Reef Run copy").add_argument("directory", type=Path)
+    commands.add_parser("build", help="execute trusted project source twice").add_argument("directory", type=Path)
+    commands.add_parser("inspect", help="validate a headerless ROM").add_argument("file", type=Path)
+    args = parser.parse_args()
+    try:
+        if args.command == "doctor":
+            result = doctor()
+        elif args.command == "new":
+            result = new_project(args.directory)
+        elif args.command == "build":
+            result = build(args.directory)
+        else:
+            result = inspect_rom(read_file(args.file, MAX_ROM_SIZE))
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        print(json.dumps({"schema": 1, "ok": False, "error": str(exc)}))
+        return 1
+    print(json.dumps({"schema": 1, "ok": True, **result}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

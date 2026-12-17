@@ -1,0 +1,25 @@
+# Starter SDK
+
+Use Python 3.9+ from a trusted checkout with the [local toolchain](../README.md) installed. This CLI works offline. For a disposable rehearsal from the repository root, run the following commands once. Choose a fresh directory outside the kit for an independent project and keep its Git history separate.
+
+```sh
+python3 tools/sdk.py doctor
+python3 tools/sdk.py new build/swim
+python3 tools/sdk.py build build/swim
+python3 tools/sdk.py inspect build/swim/build/*.sfc
+python3 tools/reef.py test bsnes --rom build/swim/build/*.sfc
+python3 tools/reef.py play bsnes --rom build/swim/build/*.sfc
+```
+
+The final two commands exercise the untouched example and start its local interactive preview. Stop the preview with Ctrl-C. Use only play for changed games unless you have updated the Reef Run regression fixtures.
+
+On the first build there is one ROM. After edits, use the exact path from the build response's `artifact` field in place of the glob. Edit the sprites and tilemaps in `art.py`, audio in `sound.inc` and game logic and header title in `game.s`. The header title is a 21-byte space-padded ASCII field separate from the onscreen title. Keep the 32 KiB layout and checksum placeholders in this starter. Use [the inspector](cartridge.md) for supported ROM layouts.
+
+- **doctor** checks the cc65 checkout revision, tracked changes and local tool version banners. It records binary SHA-256s for comparison. It checks only the assembly toolchain. A matching version banner cannot authenticate an executable.
+- **new** creates one fresh directory under an existing parent. It copies four original source files and adds ignore rules. No remote, Git repository, license grant or dependency download is created.
+- **build** snapshots the four sources (1 MiB maximum each), compiles in two separate temporary directories, compares the images and validates the result. Publication uses a same-filesystem hard link to a completed file under `PROJECT/build/<sha256>.sfc`. Existing content must match exactly. Earlier files remain available under their original hashes. A successful build indicates structural validation only. Emulator regression and hardware acceptance are separate.
+- **inspect** reads one regular file and returns the structural report without executing project code.
+
+Each command emits a JSON object with `schema: 1` and `ok`. Runtime errors return exit 1 and an `error` string. Argument syntax errors use argparse's stderr and exit 2. Build JSON includes the artifact digest, source hashes, tool versions, system, architecture and inspection. Store it privately with the exact invocation if retaining build provenance.
+
+**Trust boundary.** Build executes Python, assembly and linker inputs from a trusted project. It never takes a command from metadata or project build scripts. Each subprocess has a 30-second timeout. This is no sandbox. Use trusted local filesystems, tool binaries and parent directories. Symlinked source files and final project/build directories are rejected, but paths must remain stable and trusted during execution. Extra project files are omitted from the snapshot. Absolute includes, subprocess descendants, diagnostic output and memory consumption are not isolated. Keep build diagnostics private.

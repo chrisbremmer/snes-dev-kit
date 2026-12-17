@@ -19,3 +19,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0008 · Select projects by ID within explicit folders](0008-project-selection.md)
 
 [0009 · Stage a private Codex plugin](0009-local-plugin.md)
+
+[0010 · Test plugin visibility, selection and execution separately](0010-plugin-routing.md)

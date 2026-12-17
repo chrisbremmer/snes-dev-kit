@@ -75,6 +75,10 @@ Separately, a Codex agent used the repository skill to create Dusk Drop from Orb
 
 Codex CLI 0.178.0 passed `python3 tools/check_refresh.py`. The same disposable home switched between distinct projects by reinstalling a local stage and reopening the client. Each client rejected the other project's ID. A separate staged launcher test rejected a replacement project at the previous path. The dual-core review passed 88 tests. This is a same-version reinstall. Live reload and persistent desktop upgrades remain untested.
 
+## Plugin routing
+
+The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check_routing.py` verified the installed skill name and all five tools in the plain-turn request, two scripted tool round trips and the cached instructions in a separate explicit turn. An independent agent also selected list_projects and inspect_project through a temporary relay using the plain question “Which of my SNES games are available, and have they changed since testing?” It correctly reported the untested project's unknown change status. [Trial design and limitations](docs/decisions/0010-plugin-routing.md)
+
 ## Next milestone and risk register
 
 [Multi-console buying review](docs/multi-console.md) recommends MiSTER Pi Turbo first for expansion. Original hardware remains a separate qualification step.

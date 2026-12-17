@@ -14,6 +14,15 @@ The check creates a temporary game and a temporary Codex home. It adds a local m
 
 Tested with Codex CLI 0.178.0 on Apple Silicon. Desktop activation, automatic model routing and in-place version upgrades remain unverified.
 
+## Test what Codex sees
+
+Run `python3 tools/check_routing.py` with the Codex CLI installed and permission to bind a temporary loopback port. It creates a disposable home and a synthetic game. It checks two independent turns from an empty working directory.
+
+- A plain question about available SNES games must expose the skill name and all five tools. A local fixture requests the project list, extracts the returned ID and inspects that game.
+- An explicit `$snes-dev-kit:snes-starter` mention must load the actual cached instructions. The name alone does not satisfy this check.
+
+The fixture supplies scripted responses. It tests discovery and dispatch without relying on a model account. A separate [model choice trial](../docs/decisions/0010-plugin-routing.md) tested one question through a local relay. Automatic desktop routing is still unverified.
+
 ## Inspect a private local package
 
 ```sh

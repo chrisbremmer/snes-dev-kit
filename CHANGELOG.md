@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Verified model-visible CLI tools, explicit cached skill loading and two read-only calls through a local test provider.
+
 - Pinned staged project UUIDs across bridge restarts and tested same-version plugin reselection in a disposable home.
 
 - Staged a local Codex plugin, tested temporary installation and verified a faster Orbit Drop variant using the repository skill.

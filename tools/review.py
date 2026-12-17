@@ -86,6 +86,10 @@ def review(both):
             raise ValueError('Starter and emulated images differ')
 
     orbit = orbit_review(both)
+    assets = json.loads(run('tools/asset_check.py'))
+    if (assets['ok'] is not True or assets['starters']['reef']['sha256'] != BASELINE
+            or assets['starters']['orbit']['sha256'] != orbit['sha256']):
+        raise ValueError('Asset audit and emulator ROMs differ')
     for name, game in [("reef", built), ("orbit", orbit)]:
         result = json.loads(run("tools/replay.py", f"build/{name}.sfc", "examples/pause.json"))
         if (result["ok"] is not True or result["assertions"] != 3

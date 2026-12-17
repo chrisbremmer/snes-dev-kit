@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**Read-only project selection verified with Codex CLI.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Local plugin discovery and read-only calls verified with Codex CLI.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -41,7 +41,7 @@ Run `python3 tools/review.py --both` with the optional second core installed. On
 
 [Starter snapshots](docs/decisions/0004-starter-snapshots.md) now include the shared runtime and graphics encoder. Both games matched the hashes above across four-file legacy sources at 040abb5, in-tree builds and generated six-file projects. Both cores replayed both games. The read-only MCP catalog and both inspections matched the SDK. A game manifest records only that game’s checks. The full review separately checks client and mock behavior.
 
-The [Codex skill](.agents/skills/snes-starter/SKILL.md) passed structural validation. Fresh-session invocation and plugin installation remain untested.
+The [Codex skill](.agents/skills/snes-starter/SKILL.md) passed structural validation. The temporary CLI install is covered below. Automatic model invocation remains untested.
 
 ## C movement trial
 
@@ -64,6 +64,12 @@ The [pause script](examples/pause.json) passed three visual assertions per game 
 ## Project selection
 
 [The catalog](docs/bridge.md) accepts explicit folders only. With Codex CLI 0.178.0, `python3 tools/check_codex.py` discovered five tools and listed and inspected one generated game by ID using temporary settings and an ephemeral thread. No permanent installation or model turn. Separate bridge tests verified actual bsnes evidence, detected source drift and rejected invalid IDs and replaced folders. The 83-test dual-core review retained both baseline ROM hashes. [Design](docs/decisions/0008-project-selection.md)
+
+## Local plugin and authoring trial
+
+The [temporary installation check](plugin/README.md) passed with Codex CLI 0.178.0. The cached authoring skill was enabled, five tools were listed and both project calls succeeded without standalone MCP configuration. The default bridge check passed separately. The dual-core review passed 86 tests with both baseline ROM hashes unchanged. No persistent installation or automatic model routing was tested.
+
+Separately, a Codex agent used the repository skill to create Dusk Drop from Orbit Drop in a disposable project. The ROM SHA-256 was `72463ab10328c347741f5e8b582fa9f3af25cd7102a219750bb825ad393c1aa0` with 10,543 linked bytes free. On the baseline Mac, SDK test ran [five assertions](plugin/dusk-playtest.json) in bsnes. An idle failure preserved the passing selection. SDK reopen served the tested ROM in the Codex browser. Start, Right and reset were visible. The scratch project and evidence remain local.
 
 ## Next milestone and risk register
 

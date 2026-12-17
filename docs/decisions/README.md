@@ -17,3 +17,5 @@ For each consequential decision, add a numbered Markdown file with its date, sta
 [0007 · Return to a tested development build](0007-project-return.md)
 
 [0008 · Select projects by ID within explicit folders](0008-project-selection.md)
+
+[0009 · Stage a private Codex plugin](0009-local-plugin.md)

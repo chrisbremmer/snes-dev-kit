@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "steps": [
+    {
+      "label": "title",
+      "frames": 100,
+      "buttons": [],
+      "png_sha256": "cb3c0b13ccc6c51c0b7798371f37200b8d4956035e34851bb1440a058d99385a"
+    },
+    {
+      "label": "start",
+      "frames": 3,
+      "buttons": [
+        "start"
+      ]
+    },
+    {
+      "label": "right",
+      "frames": 27,
+      "buttons": [
+        "right"
+      ],
+      "png_sha256": "8a3219022e2123965e4e0d339226b2cfa6d2f765a44e71e15e2fdf1e57d432c3"
+    },
+    {
+      "label": "first",
+      "frames": 25,
+      "buttons": []
+    },
+    {
+      "label": "left",
+      "frames": 54,
+      "buttons": [
+        "left"
+      ],
+      "png_sha256": "f916ed833bf766549600c561adc5cf4cef0607d88cd55d82d1e7815f93074520"
+    },
+    {
+      "label": "return",
+      "frames": 43,
+      "buttons": [
+        "right"
+      ]
+    },
+    {
+      "label": "win",
+      "frames": 27,
+      "buttons": [],
+      "png_sha256": "9b2498e5aa8d7929840d84dcbe68acc0cf0c590b8165efa5a2b89b921e05080f"
+    },
+    {
+      "label": "held",
+      "frames": 14,
+      "buttons": [
+        "left"
+      ],
+      "same_as": "win"
+    }
+  ]
+}

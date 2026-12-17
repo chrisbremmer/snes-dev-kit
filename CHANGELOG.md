@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Staged a local Codex plugin, tested temporary installation and verified a faster Orbit Drop variant using the repository skill.
+
 - Added explicit project selection to the SDK and MCP bridge. Verified discovery and inspection with an isolated Codex CLI app server.
 
 - Added preview diagnostics, project identity and status. Reopen the last passing local ROM without compiling current edits.

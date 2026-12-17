@@ -17,7 +17,7 @@ Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 
 |---|---|
 | Build and edit | Generate either starter, edit its source, build twice and compare ROM bytes and linker budgets. Successful builds keep their SHA-256 filenames. |
 | Play and test | Both games passed scripted input, screen and audio checks on bsnes-mercury Accuracy and Snes9x. The browser preview supports keyboard input. Gamepad tests used simulated controllers. |
-| Codex and MCP | A repository skill guides local authoring. The read-only MCP bridge lists explicitly selected projects and checks their last passing builds. Tested with Codex CLI. No packaged plugin yet. |
+| Codex and MCP | A repository skill guides local authoring. The read-only MCP bridge lists explicitly selected projects and checks their last passing builds. A [local plugin prototype](plugin/README.md) passed a temporary Codex CLI install. Desktop activation remains untested. |
 | Hardware | MiSTer transfer and recovery tests run in memory. Physical deployment, cartridge boot and save persistence remain unverified. |
 
 **Latest experiment** · [Orbit Drop movement in C](experiments/orbit-c/README.md) matched the assembly version’s video across 492 steps on each emulator. It used ten more bytes. [Assembly remains the default](docs/decisions/0005-c-movement.md). The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
@@ -91,6 +91,10 @@ Status shows whether your source and default test still match the last passing r
 ### Find a project in Codex
 
 Run `python3 tools/sdk.py projects ../my-game ../another-game` to list games by ID and title. The [Codex connection guide](docs/bridge.md#connect-selected-games-to-codex) shows how to expose just those games to the read-only bridge. It can tell you which games changed since testing without running their source.
+
+### Try the local plugin
+
+With Codex CLI installed, run `python3 tools/check_codex.py --plugin` to test the plugin in a disposable Codex home. The [plugin guide](plugin/README.md) includes an example prompt and a winning input sequence for a faster Orbit Drop variant. Your regular settings stay unchanged.
 
 ## Explore the repository
 

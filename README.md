@@ -2,7 +2,7 @@
 
 A working name for an independent public project in development. The goal is to go from a new idea to a playable, original Super Nintendo or Super Famicom homebrew game with a reproducible local build, a controllable emulator and an optional path to compatible hardware.
 
-**First playable on Apple Silicon** · [Reef Run](examples/README.md) is an original 32 KiB SNES game. Source is public for inspection. No distribution license or packaged release yet.
+**Two playable starters on Apple Silicon** · [Reef Run](examples/README.md) and [Orbit Drop](examples/orbit/README.md) are original 32 KiB SNES games. Source is public for inspection. No distribution license or packaged release yet.
 
 ## Play locally
 
@@ -20,9 +20,9 @@ The check builds twice, compares bytes, validates the image and runs a scripted 
 
 ## Develop and review
 
-[Create an editable starter](docs/sdk.md) with the project CLI. See [cartridge profiles](docs/cartridge.md), [asset budgets](docs/assets.md) and [optional gamepad input](docs/gamepad.md). The current starter builds a trusted 32 KiB example.
+[Create an editable starter](docs/sdk.md) with the project CLI. See [cartridge profiles](docs/cartridge.md), [asset budgets](docs/assets.md) and [optional gamepad input](docs/gamepad.md). Both starters use trusted source. After the full review, run `python3 tools/preview.py build/orbit.sfc` and use Left and Right to catch three falling capsules. Enter starts or pauses. R resets.
 
-For the full offline review after setup, run `python3 tools/review.py` from the root with Node available for simulated browser tests. Use `--both` only with the optional noncommercial comparator. This runs unit tests, creates and rebuilds a temporary starter, checks the demo in the emulator and compares its digest with the [read-only MCP inspector](docs/bridge.md) and [MiSTer simulation](docs/mister-mock.md). No physical devices, network connection or plugin installation required. See [Project HQ review roles](docs/decisions/0003-project-hq.md).
+For the full offline review after setup, run `python3 tools/review.py` from the root with Node available for simulated browser tests. Use `--both` only with the optional noncommercial comparator. This runs unit tests, creates and rebuilds both temporary starters, checks [Orbit Drop’s win and loss](docs/orbit-check.md) and Reef Run’s playthrough, and compares Reef Run’s digest with the [read-only MCP inspector](docs/bridge.md) and [MiSTer simulation](docs/mister-mock.md). No physical devices, network connection or plugin installation required. See [Project HQ review roles](docs/decisions/0003-project-hq.md).
 
 ## Research
 

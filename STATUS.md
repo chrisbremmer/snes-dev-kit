@@ -1,6 +1,6 @@
 # Project HQ · 2026-12-17
 
-**Starter SDK and first playable verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
+**Two generated starters verified locally.** SNES Dev Kit remains provisional. Public source repository approved. No license grant, packaged release or hardware activity. [Build and play](README.md) · [Architecture](docs/decisions/0002-local-loop.md) · [Shopping and transfers](docs/hardware.md) · [Software and rights](docs/software.md) · [Clients](docs/clients.md)
 
 ## Reef Run baseline
 
@@ -18,9 +18,22 @@ Game source at cd9c992, test harness at 1dae9c1. macOS 27.2.1 arm64, Apple clang
 
 Independent replay confirmed movement, pause, resume and reset. Live Codex browser verified Start and Right on the audio build. A silent early SPC branch error and the initial Mercury frame-size rejection are resolved. Nonzero PCM tests signal presence only. Audio fidelity, browser latency, power-on variability, PAL, physical compatibility, persistent saves and deployment remain unqualified.
 
+## Orbit Drop and shared preview
+
+[Orbit Drop](examples/orbit/README.md) source at b600c8c. The second generated game has SHA-256 `7c22da2de8d5104afdbf193f88c229332d407e1892d858de7e330cb767fba0fe`. Both cores passed the [16-scene replay](docs/orbit-check.md). Confirmed loss, reset, pause, resume, horizontal movement, three catches, victory and PCM peak 6340. The browser displayed the reviewed build. Physical compatibility remains unknown.
+
+Use `python3 tools/review.py --both` after optional dual-core setup, then `python3 tools/preview.py build/orbit.sfc`. Review writes one verification.json per game run and separate core evidence. Orbit Drop promotes only after its requested cores pass. The two games publish independently. No multi-game deployment or save support. The C host still uses a fixed virtual filename internally, suitable only for these ROM-only examples.
+
+| Starter | Linked CODE including assets | Remaining before header | Header |
+|---|---:|---:|---:|
+| Reef Run | 17,846 | 14,858 | 64 |
+| Orbit Drop | 21,679 | 11,025 | 64 |
+
+Counts in bytes from ld65 maps. The SDK compares both maps’ usage and ROM bytes. A test distinguishes a linked $FF byte from otherwise identical fill.
+
 ## SDK checkpoint
 
-Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 28 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
+Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 38 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
 
 [SDK](docs/sdk.md) supports doctor, new, build and inspect. [Asset checks](docs/assets.md) count 173 of 256 starter background tiles. [Review](docs/decisions/0003-project-hq.md) added missing target checks, strict JSON, bounded image handling and checks for archived ROM and media corruption. A failed emulator pass leaves the previous playable build in place. The full review runs client checks after emulator promotion. Archives are local files, not tamper-proof storage. Timeouts target direct children only. Use trusted sources and stable local folders.
 
@@ -32,8 +45,8 @@ Run `python3 tools/review.py --both` with the optional second core installed. On
 
 | Risk | Next gate |
 |---|---|
-| A single trusted example cannot establish a general SDK | Test a second independent starter, linker-derived usage reports and a C gameplay experiment against this trace. |
+| Two trusted examples cannot establish a general SDK | Factor shared starter code without changing either ROM and compare a C gameplay experiment. |
 | Native tools and cores execute locally, upstream builds emit warnings | Isolate jobs, add watchdogs and negative fixtures. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
-| Browser session and untrusted metadata could expose local controls | Keep preview input-only. Test preview authorization and cross-origin rejection before adding client controls. Keep the MCP prototype read-only. |
+| Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Review session lifetime before adding client controls. Keep the MCP prototype read-only. |
 | Prices, firmware, USB behavior and save flushing vary | Extend recovery tests across process restarts with simulated storage. Require separate approval for qualification. |
 | Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

@@ -9,7 +9,7 @@ See [results and unresolved risks](STATUS.md). No physical qualification or rele
 
 ## After the first build
 
-3. **Local development tools (in progress).** [Starter CLI](docs/sdk.md) and reviewed demo builds work. Next test a second project and derive usage from linker output. Scope includes project generator, environment diagnostics, deterministic builds, bounded asset conversion, ROM inspection, resource reports and retention of good builds.
+3. **Local development tools (in progress).** [Starter CLI](docs/sdk.md) and reviewed demo builds work. Two starters now use linker budgets and a shared preview. Next extract common game utilities without changing either cartridge. Scope includes project generator, environment diagnostics, deterministic builds, bounded asset conversion, ROM inspection, resource reports and retention of good builds.
 4. **AI clients.** [Read-only stdio prototype](docs/bridge.md) tested. Remaining scope includes a shared CLI and MCP implementation, Codex plugin and scoped skills, interactive previews, automated playtests, captures and debugger support where verified.
 5. **Hardware adapters.** [In-memory SD simulation](docs/mister-mock.md) tested. Remaining scope includes documented transports, explicit target selection, review, save precautions, protected deployment and original-operation recovery. Test with mocks. Request separate authorization for any physical qualification.
 6. **Reusable framework.** Build game systems and examples from demonstrated needs. Test graphics and audio budgets and compatibility. Keep advanced low-level access.

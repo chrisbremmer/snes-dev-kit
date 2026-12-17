@@ -1,5 +1,7 @@
 """Offline acceptance checks for the reviewed Reef Run reference build."""
 import argparse
+import hashlib
+import os
 import json
 from pathlib import Path
 import subprocess
@@ -8,12 +10,60 @@ import tempfile
 
 from mister_mock import BASELINE
 from verify import ROOT, verify
+from orbit_check import ROUTE
 
 
 def run(*args, payload=None):
     result = subprocess.run([sys.executable, *args], cwd=ROOT, input=payload,
                             stdout=subprocess.PIPE, text=True, timeout=100, check=True)
     return result.stdout
+
+
+def orbit_review(both):
+    """Require generated source, byte inspection and game-specific playback to agree."""
+    with tempfile.TemporaryDirectory() as tmp:
+        project = str(Path(tmp) / 'orbit game')
+        run('tools/sdk.py', 'new', project, '--template', 'orbit')
+        built = json.loads(run('tools/sdk.py', 'build', project))
+        inspection = json.loads(run('tools/sdk.py', 'inspect', built['artifact']))
+        rom = Path(built['artifact']).read_bytes()
+    digest = hashlib.sha256(rom).hexdigest()
+    if (digest != built['sha256'] or digest != inspection['sha256']
+            or inspection['title'] != 'ORBIT DROP'):
+        raise ValueError('Orbit source build and inspection disagree')
+    build = ROOT / 'build'
+    history = ROOT / 'artifacts' / digest / 'runs'
+    if build.resolve() != build or history.resolve() != history:
+        raise ValueError('Refusing redirected output')
+    history.mkdir(parents=True, exist_ok=True)
+    out = Path(tempfile.mkdtemp(dir=history))
+    candidate = out / 'orbit.sfc'
+    candidate.write_bytes(rom)
+    built.update(artifact=candidate.name, passed=False, cores=['bsnes', 'snes9x'] if both else ['bsnes'],
+                 invocation=sys.argv)
+    manifest = out / 'verification.json'
+    manifest.write_text(json.dumps(built, indent=2))
+    for core in built['cores']:
+        folder = out / core
+        run('tools/orbit_check.py', core, str(candidate), str(folder))
+        report = json.loads((folder/'trace.json').read_text())
+        if (report['passed'] is not True or report['rom_sha256'] != digest
+                or report['core'] != core or (folder/'orbit.sfc').read_bytes() != rom
+                or [(r['scene'], r['pad'], r['frames']) for r in report['trace']] != ROUTE):
+            raise ValueError('Inconsistent Orbit Drop evidence')
+        for row in report['trace']:
+            image = (folder/(row['scene']+'.png')).read_bytes()
+            if hashlib.sha256(image).hexdigest() != row['png_sha256']:
+                raise ValueError('Capture digest mismatch')
+    if candidate.read_bytes() != rom:
+        raise ValueError('Archived Orbit Drop image changed')
+    built['passed'] = True
+    manifest.write_text(json.dumps(built, indent=2))
+    with tempfile.TemporaryDirectory(dir=build) as stage:
+        play = Path(stage)/'orbit.sfc'
+        play.write_bytes(rom)
+        os.replace(play, build/'orbit.sfc')
+    print('Orbit Drop verified', digest, 'evidence', out.relative_to(ROOT))
 
 
 def review(both):
@@ -50,7 +100,8 @@ def review(both):
             or mock['simulated_writes'] != 1 or mock['inspection']['transfer'] != 'uncertain'
             or mock['inspection']['readback'] != 'match'):
         raise ValueError('Unexpected simulated recovery')
-    print('Starter, emulator, MCP and simulated read-back agree:', BASELINE)
+    print('Reef Run starter, emulator, MCP and simulated read-back agree:', BASELINE)
+    orbit_review(both)
 
 
 if __name__ == '__main__':

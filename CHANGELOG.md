@@ -8,3 +8,4 @@
 - Added project creation, tool diagnostics, content-addressed builds, LoROM inspection and asset budget checks.
 - Added simulated browser gamepad tests, an in-memory MiSTer transfer model and a read-only MCP experiment.
 - Added independent review roles and an offline review command. Preserve per-run evidence and promote the playable demo only after emulator checks.
+- Added Orbit Drop with a second editable template, real win and loss checks, shared local preview and linker-derived usage reports.

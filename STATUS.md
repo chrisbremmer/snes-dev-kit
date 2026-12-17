@@ -83,6 +83,12 @@ The dual-core review passed 93 tests. On Codex CLI 0.178.0, `python3 tools/check
 
 [Restart exercises](docs/mister-mock.md#process-restart-exercise) passed with a disposable mock journal and target. The reviewed Reef Run ROM produced the expected read-back in four scenarios. Dusk Drop’s last passing ROM also matched after a lost acknowledgment with one simulated write. Transfer remained uncertain. No target was discovered, no real save was read and no hardware was exercised. [Decision](docs/decisions/0011-simulated-restart.md)
 
+## Framework measurements
+
+The [linked asset audit](docs/asset-check.md) verified both starter hashes, palette, tile, map and sound ranges. Reef Run and Orbit Drop have 83 and 26 background tile slots left. Both use 134 of 253 bytes in the current audio upload.
+
+[Guarded C physics](experiments/orbit-c/loop.md) added 69 bytes including instrumentation. The assembly and hybrid video streams matched within each core over 1,098 steps and 40 checkpoints. Independent comparison found reproducible PCM differences despite equal peaks. The wrapper adds two hardware stack bytes for the return address. No visible VBlank guard failure occurred. Assembly remains the starter default.
+
 ## Preview lifetime
 
 The [preview worker](docs/clients.md) now isolates native emulator startup and frame processing in a child process. Tests cover expiration, stalled boot and frame calls, abrupt exit, invalid lengths and slow request headers. Three fresh loopback sessions each returned 100 frames through direct play, checked play and reopening. This limits hangs and crashes. Trusted inputs remain required.
@@ -111,8 +117,8 @@ A separate [worker exit test](experiments/save-counter/README.md#interrupted-bac
 
 | Risk | Next gate |
 |---|---|
-| Two trusted examples cannot establish a general SDK | Measure a larger C loop, stack use and frame timing before expanding the interface. |
-| Native tools and cores execute locally, upstream builds emit warnings | Measure memory limits and subprocess cleanup beyond the preview worker. Review warnings, embedded firmware, transitive licenses and supported OS versions before packaging. |
+| Two trusted examples cannot establish a general SDK | Investigate audio timing, measure VBlank margin and runtime stack high-water use before expanding C support. |
+| Native tools and cores execute locally, upstream builds emit warnings | Measure memory limits and subprocess cleanup beyond the preview worker. Resolve [embedded data provenance and notice questions](docs/dependency-audit.md), review warnings and test more OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Keep local session capabilities private. Keep the MCP prototype read-only. |
 | Prices, firmware, USB behavior and save flushing vary | Keep save conflicts blocked. Review retention, deletion and recovery from host failure before considering persistent storage. Require separate approval for qualification. |
 | Release identity and rights unresolved | Owner decisions on name, license and packaged releases remain separate. |

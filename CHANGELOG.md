@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Verified linked graphics and sound budgets, compared C gameplay physics and PCM in two emulators and recorded dependency review findings.
+
 - Isolated preview emulation in a disposable worker with startup, frame and session limits.
 
 - Added all 12 digital SNES buttons to preview and replay, with Pad Check verifying their effects in both emulators.

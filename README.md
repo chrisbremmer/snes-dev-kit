@@ -21,7 +21,7 @@ Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 
 | Save recovery | [Save Counter](experiments/save-counter/README.md) exchanges synthetic 2 KiB saves between emulators and recovers an earlier revision after corruption. [Restart tests](experiments/save-counter/README.md#losing-both-processes) recover the exact backup after both processes exit, even when other saves have identical bytes. [Live inventory](experiments/save-counter/README.md#inventory-during-a-write) keeps pending writes unconfirmed. Personal saves remain outside the workflow. |
 | Hardware | MiSTer transfer tests use [simulated storage](docs/mister-mock.md#process-restart-exercise) and exercise recovery after worker crashes. Physical deployment, cartridge boot and save persistence remain unverified. |
 
-**Framework experiment** · [Orbit Drop movement in C](experiments/orbit-c/README.md) matched the assembly version’s video across 492 steps on each emulator. It used ten more bytes. [Assembly remains the default](docs/decisions/0005-c-movement.md). The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
+**Framework experiment** · [Orbit Drop physics in C](experiments/orbit-c/loop.md) matched the assembly version’s video over 1,098 steps in each emulator. The guarded build used 69 more bytes and produced different audio samples. [Assembly remains the default](docs/decisions/0005-c-movement.md). The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
 
 ## Play your first game
 
@@ -102,11 +102,11 @@ With Codex CLI installed, run `python3 tools/check_codex.py --plugin` to test th
 | If you want to… | Start here |
 |---|---|
 | Understand the build | [SDK commands](docs/sdk.md) · [ROM inspection](docs/cartridge.md) · [Cartridge runtime](docs/runtime.md) |
-| Edit graphics or controls | [Asset budgets](docs/assets.md) · [Gamepad support](docs/gamepad.md) · [Orbit Drop replay](docs/orbit-check.md) |
+| Edit graphics or controls | [Asset budgets](docs/assets.md) · [Linked asset audit](docs/asset-check.md) · [Gamepad support](docs/gamepad.md) · [Orbit Drop replay](docs/orbit-check.md) |
 | Connect an AI client | [Codex skill](.agents/skills/snes-starter/SKILL.md) · [MCP tools](docs/bridge.md) · [Client boundaries](docs/clients.md) |
 | Evaluate hardware | [Multi-console options](docs/multi-console.md) · [Original SNES bench](docs/first-bench.md) · [USB, SD and saves](docs/hardware.md) · [MiSTer simulation](docs/mister-mock.md) |
 | Follow development | [Project brief](docs/KICKOFF.md) · [Decisions](docs/decisions/README.md) · [Working agreements](AGENTS.md) |
 
 ## Project and licensing
 
-SNES Dev Kit is a working name. The source is public for inspection. No project license or packaged release has been issued. [Third-party tools and emulators](docs/software.md) have their own terms. This independent project is unaffiliated with Nintendo, OpenAI and ModRetro.
+SNES Dev Kit is a working name. The source is public for inspection. No project license or packaged release has been issued. [Third-party tools and emulators](docs/software.md) have their own terms. The [dependency audit](docs/dependency-audit.md) identifies unresolved embedded data and notice requirements. This independent project is unaffiliated with Nintendo, OpenAI and ModRetro.

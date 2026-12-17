@@ -53,7 +53,7 @@ def read_game(path):
     return rom
 
 
-def capture(name, path, out):
+def capture(name, path, out, *, retain_pcm=False):
     if __package__:
         from .emulation import Emulator, cores, png
     else:
@@ -80,6 +80,7 @@ def capture(name, path, out):
     report["rate"] = machine.rate
     frames = {}
     video = hashlib.sha256()
+    pcm = bytearray()
     step = 0
     peak = 0
     try:
@@ -90,6 +91,7 @@ def capture(name, path, out):
                 if len(raw) < VIDEO_BYTES:
                     raise ValueError(f"Missing video frame {step}")
                 video.update(raw[:VIDEO_BYTES])
+                pcm.extend(raw[VIDEO_BYTES:])
                 samples = memoryview(raw[VIDEO_BYTES:]).cast("h")
                 peak = max(peak, max(map(abs, samples), default=0))
             frames[scene] = raw[:VIDEO_BYTES]
@@ -100,6 +102,10 @@ def capture(name, path, out):
                           "png_sha256": sha(image), "red_x": x})
         report["video_sha256"] = video.hexdigest()
         report["peak"] = peak
+        report["pcm_sha256"] = sha(pcm)
+        report["stereo_frames"] = len(pcm) // 4
+        if retain_pcm:
+            (out / "audio.pcm").write_bytes(pcm)
         if peak < 100:
             raise ValueError("Expected audible PCM output")
         check(frames)

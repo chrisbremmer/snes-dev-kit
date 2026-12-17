@@ -1,4 +1,5 @@
 """Reef Run local emulator and regression driver. Run from repository root."""
+import argparse
 import ctypes as c
 import hashlib
 import json
@@ -9,22 +10,29 @@ import sys
 import zlib
 from pathlib import Path
 
+from cartridge import inspect_rom
+
 cores = {'snes9x': 'snes9x/libretro/snes9x_libretro.dylib',
          'bsnes': 'bsnes-mercury/bsnes_mercury_accuracy_libretro.dylib'}
-if len(sys.argv) not in (2,3) or sys.argv[1] not in ('play','test') or (
-        len(sys.argv)==3 and sys.argv[2] not in cores):
-    sys.exit('Usage: python3 tools/reef.py {test|play} [bsnes|snes9x]')
-name = sys.argv[2] if len(sys.argv) > 2 else 'bsnes'
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('action', choices=('test','play'))
+parser.add_argument('core', choices=cores, nargs='?', default='bsnes')
+parser.add_argument('--rom', type=Path, default=Path('build/reef.sfc'),
+                    help='trusted 32 KiB template build')
+parser.add_argument('--stage', type=Path, help=argparse.SUPPRESS)
+args = parser.parse_args()
+name = args.core
 core = Path('toolchains') / cores[name]
-rom = Path('build/reef.sfc').read_bytes()
-digest = hashlib.sha256(rom).hexdigest()
-inv, check = struct.unpack_from('<HH', rom, 0x7fdc)
-reset = struct.unpack_from('<H', rom, 0x7ffc)[0]
-if not (len(rom) == 32768 and rom[0x7fc0:0x7fd5].rstrip() == b'REEF RUN'
-        and rom[0x7fd5:0x7fd9] == bytes([32, 0, 5, 0])
-        and check == sum(rom) % 65536 and inv ^ check == 65535
-        and 0x8000 <= reset < 0xffc0):
-    raise ValueError("Invalid Reef Run LoROM header, reset vector or checksum")
+if args.rom.stat().st_size != 32768:
+    parser.error('Expected a 32 KiB template build')
+rom = args.rom.read_bytes()
+info = inspect_rom(rom)
+if info['size'] != 32768 or (args.action == 'test' and info['title'] != 'REEF RUN'):
+    parser.error('Regression tests require the 32 KiB Reef Run example')
+digest = info['sha256']
+check = info['header']['checksum']
+reset = info['header']['reset']
 
 emulator = c.CDLL(str(core.resolve()), mode=c.RTLD_GLOBAL)
 host = c.CDLL(str(Path('build/core.dylib').resolve()))
@@ -56,8 +64,20 @@ def png(raw):
             + chunk(b'IEND',b'')), min(red, default=None)
 
 def test():
-    out = Path('artifacts') / digest / name
-    out.mkdir(parents=True, exist_ok=True)
+    import tempfile
+    if args.stage is not None:
+        if (args.stage.parent != Path.cwd() / 'build' or args.stage.resolve() != args.stage
+                or args.rom != args.stage / 'a.sfc'):
+            parser.error('Invalid verification directory')
+        out = args.stage / name
+        out.mkdir()
+    else:
+        history = Path('artifacts') / digest / 'manual'
+        if history.resolve() != Path.cwd() / history:
+            parser.error('Refusing redirected evidence directory')
+        history.mkdir(parents=True, exist_ok=True)
+        out = Path(tempfile.mkdtemp(prefix=name+'-', dir=history))
+        print('Manual run', out)
     (out/'reef.sfc').write_bytes(rom)
     trace = []
     pcm = bytearray()
@@ -104,10 +124,11 @@ def test():
                   tools={p.name:command(str(p),'-V') for p in binaries[2:]},
                   revisions={d:command('git','-C','toolchains/'+d,'rev-parse','HEAD')
                              for d in ('cc65',cores[name].split('/')[0])},
-                  sha256={str(p):hashlib.sha256(p.read_bytes()).hexdigest()
+                  sha256={p.name if p.parent == out else str(p):hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in binaries+[out/'game.wav']},
                   rate=rate,peak=peak,columns=['scene','pad','frames','red_x','png_sha256'],
                   trace=trace)
+    report['passed'] = False
     (out/'trace.json').write_text(json.dumps(report,indent=2))
     print('PCM peak',peak)
     # Reviewed YOU WIN capture on the pinned Mac stack.
@@ -116,15 +137,20 @@ def test():
     if (x != 35 or y not in (73,75) or z != 75 or paused != z or
             win != 66 or win != frozen or reset_x != x or peak < 100):
         raise RuntimeError("Unexpected movement or audio")
+    report['passed'] = True
+    (out/'trace.json').write_text(json.dumps(report,indent=2))
 
-if sys.argv[1:] and sys.argv[1] == 'test':
+if args.action == 'test':
     test()
 
 def play():
     from http.server import BaseHTTPRequestHandler, HTTPServer
     import secrets
+    import html
     token = secrets.token_urlsafe()
     page = Path('tools/play.html').read_text().replace('RATE',str(rate)).replace('DIGEST',digest[:12])
+    if info['title'] != 'REEF RUN':
+        page = page.replace('Reef Run', html.escape(info['title']))
     class Handler(BaseHTTPRequestHandler):
         timeout = 3
 
@@ -161,5 +187,5 @@ def play():
         print('http://'+hostport+'/#'+token,flush=True)
         server.serve_forever()
 
-if sys.argv[1:] and sys.argv[1] == 'play':
+if args.action == 'play':
     play()

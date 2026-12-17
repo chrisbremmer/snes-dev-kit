@@ -58,7 +58,9 @@ def verify(both=False, root=ROOT, run=subprocess.run):
                 cwd=root, env=env, check=True, timeout=60)
             trace = json.loads((staged / core / 'trace.json').read_text())
             if (trace.get('passed') is not True or trace['rom_sha256'] != digest
-                    or candidate.read_bytes() != data):
+                    or candidate.read_bytes() != data
+                    or not (staged / core / 'reef.sfc').is_file()
+                    or (staged / core / 'reef.sfc').read_bytes() != data):
                 raise ValueError('Candidate and evidence differ')
             check_media(staged / core, trace)
         if sources != source_hashes(root):
@@ -72,7 +74,8 @@ def verify(both=False, root=ROOT, run=subprocess.run):
         # Keep the verification archive independent of the editable play copy.
         (staged / 'reef.sfc').write_bytes(data)
         (staged / 'verification.json').write_text(json.dumps({
-            'rom_sha256': digest, 'cores': cores, 'command': 'tools/check.sh' + (' --both' if both else ''),
+            'rom_sha256': digest, 'cores': cores, 'invocation': sys.argv,
+            'repeat_command': 'tools/check.sh' + (' --both' if both else ''),
             'build': 'examples/build.sh OUTPUT.sfc', 'build_count': 2,
             'sources': sources,
         }, indent=2))

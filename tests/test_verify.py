@@ -36,6 +36,8 @@ class CandidateTests(unittest.TestCase):
         out.mkdir()
         data = Path(cmd[5]).read_bytes()
         sha = hashlib.sha256(data).hexdigest()
+        if self.fault != 'missing':
+            (out/'reef.sfc').write_bytes(b'bad' if self.fault == 'copy' else data)
         scenes = ['scene'+str(i) for i in range(16)]
         for scene in scenes:
             (out/(scene+'.png')).write_bytes(data)
@@ -51,7 +53,7 @@ class CandidateTests(unittest.TestCase):
         }))
 
     def test_failed_candidate_never_replaces_live_rom(self):
-        for self.fault in ('b.sfc', 'bsnes', 'snes9x', 'fail', 'digest', 'audio', 'source'):
+        for self.fault in ('b.sfc', 'bsnes', 'snes9x', 'fail', 'digest', 'audio', 'source', 'missing', 'copy'):
             with self.subTest(fault=self.fault):
                 with self.assertRaises((ValueError, subprocess.TimeoutExpired)):
                     verify(True, self.root, self.simulate)

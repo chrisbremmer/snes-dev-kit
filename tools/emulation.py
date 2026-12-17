@@ -18,10 +18,14 @@ cores = {'snes9x': 'snes9x/libretro/snes9x_libretro.dylib',
 class Emulator:
     _loaded = False
 
-    def __init__(self, name, rom_bytes):
+    def __init__(self, name, rom_bytes, *, allow_sram=False):
         if name not in cores or len(rom_bytes) != 32768:
             raise ValueError("Expected a known emulator and 32 KiB ROM")
-        self.info = inspect_rom(rom_bytes)
+        self.info = inspect_rom(rom_bytes, allow_sram=allow_sram)
+        self._save_size = self.info["resources"]["sram_bytes"]
+        if self._save_size not in (0, 2048):
+            raise ValueError("Unsupported SRAM size")
+        self._started = False
         if Emulator._loaded:
             raise RuntimeError("Use a new process for another ROM or core")
         Emulator._loaded = True
@@ -35,9 +39,31 @@ class Emulator:
             raise RuntimeError("Emulator rejected ROM")
         self.buf = c.create_string_buffer(VIDEO_SIZE + 8192)
 
+    def _copy_sram(self, buffer, restore):
+        try:
+            copy = self.host.copy_sram
+        except AttributeError as exc:
+            raise RuntimeError("Rebuild the SRAM host with tools/setup.sh") from exc
+        copy.argtypes = [c.c_void_p, c.c_size_t, c.c_int]
+        if not copy(buffer, self._save_size, restore):
+            raise RuntimeError("Emulator SRAM unavailable or inconsistent with cartridge")
+
+    def save_bytes(self) -> bytes:
+        buffer = c.create_string_buffer(self._save_size)
+        self._copy_sram(buffer, False)
+        return buffer.raw
+
+    def load_save(self, data: bytes):
+        if self._started:
+            raise RuntimeError("Restore SRAM before the first step")
+        if not self._save_size or type(data) is not bytes or len(data) != self._save_size:
+            raise ValueError("Expected exact SRAM bytes for a save-enabled cartridge")
+        self._copy_sram(c.create_string_buffer(data, self._save_size), True)
+
     def step(self, mask):
         if type(mask) is not int or not 0 <= mask <= 255:
             raise ValueError("Expected a single controller byte")
+        self._started = True
         size = self.host.step(mask, self.buf)
         if size and (not VIDEO_SIZE <= size <= len(self.buf) or size % 4):
             raise RuntimeError("Invalid frame size")

@@ -22,6 +22,20 @@ def seal(data):
 
 
 class CartridgeTests(unittest.TestCase):
+    def test_sram_opt_in(self):
+        for size, cart, ram in [(32768, 2, 1), (65536, 2, 1), (32768, 1, 1),
+                                (32768, 2, 0), (32768, 2, 2), (32768, 0, 1)]:
+            data = bytearray(fixture(size))
+            data[0x7fd6], data[0x7fd8] = cart, ram
+            rom = seal(data)
+            with self.assertRaises(ValueError):
+                inspect_rom(rom)
+            if (size, cart, ram) == (32768, 2, 1):
+                self.assertEqual(inspect_rom(rom, allow_sram=True)["resources"]["sram_bytes"], 2048)
+            else:
+                with self.assertRaises(ValueError):
+                    inspect_rom(rom, allow_sram=True)
+
     def test_valid_sizes(self):
         for size in (32768, 65536, MAX_ROM_SIZE):
             data = fixture(size)

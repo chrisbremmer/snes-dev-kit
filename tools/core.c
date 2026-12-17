@@ -6,6 +6,7 @@ static uint16_t screen[224][256];
 static int16_t sound[4096];
 static size_t samples;
 static bool valid;
+static bool started;
 
 static bool environment(unsigned cmd, void *data) {
     return cmd == RETRO_ENVIRONMENT_SET_PIXEL_FORMAT &&
@@ -47,7 +48,19 @@ int boot(const void *rom) {
     retro_get_system_av_info(&av);
     return (int)(av.timing.sample_rate + 0.5);
 }
+// Copy only the probe's exact SRAM region. Never expose a core-owned pointer.
+int copy_sram(void *buffer, size_t size, int restore) {
+    if (retro_get_memory_size(RETRO_MEMORY_SAVE_RAM) != size) return 0;
+    if (!size) return !restore;
+    if (!buffer || size != 2048 || (restore && started)) return 0;
+    void *ram = retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
+    if (!ram) return 0;
+    if (restore) memcpy(ram, buffer, size);
+    else memcpy(buffer, ram, size);
+    return 1;
+}
 int step(unsigned pad, void *out) {
+    started = true;
     samples = 0;
     buttons = pad;
     retro_run();

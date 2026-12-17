@@ -23,4 +23,7 @@ if [ "${1:-}" = --both ]; then
   fetch_source snes9x libretro/snes9x af870e0e46e02c64818d02db221040cc06d4aafc
   make -C snes9x/libretro -j4
 fi
-clang -Wall -O2 -dynamiclib -undefined dynamic_lookup -I bsnes-mercury/target-libretro ../tools/core.c -o ../build/core.dylib
+host=$(mktemp -d ../build/host.XXXXXXXX)
+clang -Wall -O2 -dynamiclib -undefined dynamic_lookup -I bsnes-mercury/target-libretro ../tools/core.c -o "$host/core.dylib"
+mv -f "$host/core.dylib" ../build/core.dylib
+rmdir "$host"

@@ -7,7 +7,7 @@ MAX_ROM_SIZE = 4 * 1024 * 1024
 HEADER = 0x7FC0
 
 
-def inspect_rom(data: bytes) -> dict:
+def inspect_rom(data: bytes, *, allow_sram=False) -> dict:
     """Return JSON-ready facts or raise ValueError for an unsupported image."""
     if not isinstance(data, bytes):
         raise ValueError("Expected immutable ROM bytes")
@@ -21,7 +21,8 @@ def inspect_rom(data: bytes) -> dict:
     mode, cart, exponent, ram, region = data[0x7FD5:0x7FDA]
     if mode != 0x20:
         raise ValueError("Expected SlowROM LoROM map mode $20")
-    if cart != 0 or ram != 0:
+    experiment = allow_sram is True and (size, cart, ram) == (BANK_SIZE, 2, 1)
+    if (cart or ram) and not experiment:
         raise ValueError("Only ROM-only cartridges without SRAM are supported")
     if exponent != size.bit_length() - 11:
         raise ValueError("Header ROM size disagrees with file length")
@@ -52,6 +53,6 @@ def inspect_rom(data: bytes) -> dict:
         },
         "resources": {
             "bank_bytes": BANK_SIZE, "banks": size // BANK_SIZE,
-            "sram_bytes": 0, "bank0_preheader_ff_run_bytes": ff_run,
+            "sram_bytes": 2048 if experiment else 0, "bank0_preheader_ff_run_bytes": ff_run,
         },
     }

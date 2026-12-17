@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Added reusable JSON controller tests with screenshot comparisons and retained failure evidence.
+
 - Compared C and assembly movement in Orbit Drop across 492 host frames per core. Kept both starter builds unchanged.
 
 - Shared runtime and graphics code across both starters while retaining exact ROM hashes and legacy builds.

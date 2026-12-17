@@ -33,7 +33,7 @@ Counts in bytes from ld65 maps. The SDK compares both maps’ usage and ROM byte
 
 ## SDK checkpoint
 
-Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 45 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
+Run `python3 tools/review.py --both` with the optional second core installed. On the baseline Mac with Node 25.2.1, 51 Python tests and the simulated browser gamepad suite passed. A generated project, both emulator runs, the read-only MCP subprocess and in-memory MiSTer recovery agreed on the baseline digest. A lost acknowledgement produced one simulated write and matching read-back. Transfer status remained uncertain. No real controller or MiSTer exercised.
 
 [SDK](docs/sdk.md) supports doctor, new, build and inspect. [Asset checks](docs/assets.md) count 173 of 256 starter background tiles. [Review](docs/decisions/0003-project-hq.md) added missing target checks, strict JSON, bounded image handling and checks for archived ROM and media corruption. A failed emulator pass leaves the previous playable build in place. The full review runs client checks after emulator promotion. Archives are local files, not tamper-proof storage. Timeouts target direct children only. Use trusted sources and stable local folders.
 
@@ -48,6 +48,10 @@ The [Codex skill](.agents/skills/snes-starter/SKILL.md) passed structural valida
 On the baseline Mac, `make -C toolchains/cc65 -j4 cc65` and `python3 tools/compare_c.py --both` rebuilt both variants twice. The [hybrid](experiments/orbit-c/README.md) SHA-256 was `91f24ef1534d6df43f4f1b6f4caca27bcc745fa39e836bddeb39def8bdbb3066`. Linked CODE used 21,689 bytes with 11,015 free. The original Orbit Drop hash above stayed unchanged.
 
 Within each core, the 492 host video frames and 16 checkpoint records agreed across variants. Both passed the PCM signal check. Audio identity, CPU timing and physical behavior remain untested. See `artifacts/<hybrid SHA-256>/comparisons/<run>/comparison.json` for video digests, source hashes, tools and budgets. [Decision](docs/decisions/0005-c-movement.md)
+
+## Custom controller replays
+
+The [pause script](examples/pause.json) passed three visual assertions per game in bsnes during the dual-core review. The [custom runner](docs/replay.md) also passed on a generated Reef Run with the first palette color changed from 091636 to 250942, SHA-256 `fdedc1e4d3e39131d8647fe21b1c145d56b02b4eb48e0bf8ad0df136bc809ac0`. Replacing the final same_as check with different_from failed at held as expected, retained the fifth PNG and returned exit 1. Custom scripts currently use bsnes only.
 
 ## Next milestone and risk register
 

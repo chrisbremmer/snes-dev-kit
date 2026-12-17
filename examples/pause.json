@@ -1,0 +1,7 @@
+{"schema":1,"steps":[
+  {"label":"title","frames":100},
+  {"label":"start","frames":3,"buttons":["start"],"different_from":"title"},
+  {"label":"move","frames":20,"buttons":["right"],"different_from":"start"},
+  {"label":"pause","frames":3,"buttons":["start"]},
+  {"label":"held","frames":12,"buttons":["right"],"same_as":"pause"}
+]}

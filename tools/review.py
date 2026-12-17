@@ -84,6 +84,11 @@ def review(both):
             raise ValueError('Starter and emulated images differ')
 
     orbit = orbit_review(both)
+    for name, game in [("reef", built), ("orbit", orbit)]:
+        result = json.loads(run("tools/replay.py", f"build/{name}.sfc", "examples/pause.json"))
+        if (result["ok"] is not True or result["assertions"] != 3
+                or result["rom_sha256"] != game["sha256"]):
+            raise ValueError(f"Unexpected pause replay for {name}")
     messages = [
         {'id': 1, 'method': 'initialize', 'params': {
             'clientInfo': {'name': 'review', 'version': '1'}, 'capabilities': {},

@@ -73,6 +73,16 @@ python3 tools/preview.py "PATH_TO_ROM"
 
 Change movement or scoring in `game.s`, draw sprites in `art.py` or edit the melody in `sound.inc`. Rebuild and preview the new artifact. Each starter includes editable copies of the runtime and graphics encoder. The bundled replays cover the original games. Changed rules need their own gameplay checks.
 
+### Test an edited game
+
+Run a [scripted controller test](docs/replay.md) on the exact ROM you just built. The [sample script](examples/pause.json) works with both original starters. Adapt the inputs and expected frames when you change gameplay.
+
+```sh
+python3 tools/replay.py "PATH_TO_ROM" examples/pause.json
+```
+
+The runner saves screenshots, controller inputs and the ROM hash in a private run directory. If a check fails, open the last captured frame to see what happened.
+
 ## Explore the repository
 
 | If you want to… | Start here |

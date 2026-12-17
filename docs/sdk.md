@@ -11,7 +11,7 @@ python3 tools/reef.py test bsnes --rom build/swim/build/*.sfc
 python3 tools/preview.py build/swim/build/*.sfc
 ```
 
-The final two commands exercise the untouched example and start its local interactive preview. Stop the preview with Ctrl-C. Use only the preview for changed games unless you have updated the Reef Run regression fixtures.
+The final two commands exercise the untouched example and start its local interactive preview. Stop the preview with Ctrl-C. For changed games, use the preview and [custom controller scripts](replay.md). The Reef Run regression fixtures assume original gameplay.
 
 For Orbit Drop, select the second template explicitly.
 

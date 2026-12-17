@@ -4,6 +4,8 @@ Desk research · 2026-12-17 · US market. **Buy nothing for kickoff.** All devic
 
 ## Four budgets
 
+For a start-from-zero HDMI setup, use the [updated bench recommendation](first-bench.md). The historical comparison below assumes analog inputs.
+
 USD before tax and shipping, existing Mac, keyboard and compatible display assumed. Prices are storefront snapshots, sometimes cached. Options showing a selector without an inventory count require a stock check. No console ownership assumed.
 
 | Route | Equipment and cost | Total | Experience |

@@ -20,6 +20,8 @@ Independent replay confirmed movement, pause, resume and reset. Live Codex brows
 
 ## Next milestone and risk register
 
+[First hardware bench](docs/first-bench.md) priced for HDMI. Standard LoROM matches the tagged FXPAK firmware by inspection. Rev D USB remains experimental. No purchases or physical tests.
+
 | Risk | Next gate |
 |---|---|
 | A single trusted example cannot establish a general SDK | Add a project generator, doctor, resource reporting and immutable build history. Compare C gameplay against this trace. |

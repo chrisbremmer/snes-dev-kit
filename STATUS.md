@@ -101,6 +101,8 @@ The [linked asset audit](docs/asset-check.md) verified both starter hashes, pale
 
 [Guarded C physics](experiments/orbit-c/loop.md) added 69 bytes including instrumentation. The assembly and hybrid video streams matched within each core over 1,098 steps and 40 checkpoints. Independent comparison found reproducible PCM differences despite equal peaks. The wrapper adds two hardware stack bytes for the return address. No visible VBlank guard failure occurred. Assembly remains the starter default.
 
+The [stack probe](experiments/orbit-c/stack.md) observed four bytes of write residue at the top of the stack across 12 runs with and without test patterns. Patterned runs preserved audio and video. A separate [scanline probe](experiments/orbit-c/vblank.md) recorded 4,390 post-draw samples across both variants and cores, all on lines 229 or 230. At least 31 whole lines remained before wrap at the sample point. Timing instrumentation preserved video and changed PCM. These measurements describe this route in emulation.
+
 ## Preview lifetime
 
 The [preview worker](docs/clients.md) now isolates native emulator startup and frame processing in a child process. Tests cover expiration, stalled boot and frame calls, abrupt exit, invalid lengths and slow request headers. Three fresh loopback sessions each returned 100 frames through direct play, checked play and reopening. This limits hangs and crashes. Trusted inputs remain required.
@@ -129,7 +131,7 @@ A separate [worker exit test](experiments/save-counter/README.md#interrupted-bac
 
 | Risk | Next gate |
 |---|---|
-| Two trusted examples cannot establish a general SDK | Investigate audio timing, measure VBlank margin and runtime stack high-water use before expanding C support. |
+| Two trusted examples cannot establish a general SDK | Investigate audio timing and exercise deeper calls and other workloads before expanding C support. |
 | Native tools and cores execute locally, upstream builds emit warnings | Measure memory limits and subprocess cleanup beyond the preview worker. Resolve [embedded data provenance and notice questions](docs/dependency-audit.md), review warnings and test more OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Keep local session capabilities private. Keep the MCP prototype read-only. |
 | Prices, firmware, USB behavior and save flushing vary | Keep save conflicts blocked. Review retention, deletion and recovery from host failure before considering persistent storage. Require separate approval for qualification. |

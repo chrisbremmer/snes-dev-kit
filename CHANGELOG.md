@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Measured Orbit Drop stack writes and post-draw scanlines on both emulator cores. Recorded the timing probe’s effect on audio.
+
 - Added a hardware arrival evidence sheet, contributor review steps and security guidance.
 
 - Tested explicit plugin replacement in a temporary home and added an offline source-only test runner.

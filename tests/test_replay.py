@@ -76,6 +76,22 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(self.trace[0]["checks"], {"png_sha256": False})
         self.assertTrue((self.folder / self.trace[0]["file"]).is_file())
 
+    def test_pcm_covers_intermediate_frames(self):
+        machine = Mock(rate=32041)
+        frame = bytes(VIDEO_SIZE)
+        pcm = bytes.fromhex("0080ff7f04000300")
+        machine.step.side_effect = [frame + pcm[:4], frame + pcm[4:]]
+        result = capture(machine, [dict(self.idle, frames=2)], self.folder, self.trace)
+        self.assertEqual(result, dict(rate=32041, stereo_frames=2, peak=32768,
+                                      sha256=hashlib.sha256(pcm).hexdigest()))
+
+    def test_video_only_and_partial_stereo(self):
+        machine = Mock()
+        machine.step.side_effect = [bytes(VIDEO_SIZE), bytes(VIDEO_SIZE + 2)]
+        self.assertIsNone(capture(machine, [self.idle], self.folder, []))
+        with self.assertRaisesRegex(ValueError, "stereo"):
+            capture(machine, [self.idle], self.folder, [])
+
     def test_missing_intermediate_frame(self):
         machine = Mock()
         machine.step.side_effect = [b"", bytes(VIDEO_SIZE)]

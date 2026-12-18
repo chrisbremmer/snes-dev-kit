@@ -6,6 +6,8 @@ static uint16_t screen[224][256];
 static int16_t sound[4096];
 static size_t samples;
 static bool valid;
+static bool video_called;
+static bool audio_failed;
 static bool started;
 
 static bool environment(unsigned cmd, void *data) {
@@ -13,6 +15,8 @@ static bool environment(unsigned cmd, void *data) {
            *(enum retro_pixel_format *)data == RETRO_PIXEL_FORMAT_RGB565;
 }
 static void video(const void *data, unsigned w, unsigned h, size_t pitch) {
+    // A NULL callback duplicates a previous image. No callback cannot do so.
+    video_called = true;
     if (!data) return;
     valid = (w == 256 || w == 512) && (h == 224 || h == 448) && pitch >= w*2;
     if (!valid) return;
@@ -22,10 +26,13 @@ static void video(const void *data, unsigned w, unsigned h, size_t pitch) {
     }
 }
 static size_t batch(const int16_t *data, size_t n) {
-    if (n <= 2048 - samples) {
-        memcpy(sound + samples*2, data, n*4);
-        samples += n;
+    if (!n) return 0;
+    if (!data || n > 2048 - samples) {
+        audio_failed = true;
+        return 0;
     }
+    memcpy(sound + samples*2, data, n*4);
+    samples += n;
     return n;
 }
 static void sample(int16_t l, int16_t r) { batch((int16_t[]){l,r}, 1); }
@@ -61,10 +68,13 @@ int copy_sram(void *buffer, size_t size, int restore) {
 }
 int step(unsigned pad, void *out) {
     started = true;
+    video_called = false;
+    audio_failed = false;
     samples = 0;
     buttons = pad;
     retro_run();
-    if (!valid) return 0;
+    if (audio_failed) return -1;
+    if (!video_called || !valid) return 0;
     memcpy(out, screen, sizeof screen);
     memcpy((char *)out + sizeof screen, sound, samples*4);
     return sizeof screen + samples*4;

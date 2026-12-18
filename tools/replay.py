@@ -97,12 +97,21 @@ def checkpoint(index, step, digest, hashes):
 
 def capture(machine, steps, folder, trace):
     hashes = {}
+    pcm = hashlib.sha256()
+    frames = peak = 0
     for index, step in enumerate(steps, 1):
         pad = mask(step)
         for _ in range(step["frames"]):
             raw = machine.step(pad)
             if len(raw) < VIDEO_SIZE:
                 raise ValueError(f"Missing video frame at step {index}")
+            audio = raw[VIDEO_SIZE:]
+            if len(audio) % 4:
+                raise ValueError("Incomplete stereo frame")
+            if audio:
+                pcm.update(audio)
+                frames += len(audio) // 4
+                peak = max(peak, max(map(abs, memoryview(audio).cast("h"))))
         image, _ = png(raw)
         filename = f"{index:02}.png"
         (folder / filename).write_bytes(image)
@@ -111,6 +120,9 @@ def capture(machine, steps, folder, trace):
         trace.append(row)
         if not all(row["checks"].values()):
             raise ValueError(f"Frame assertion failed at {row['label']}")
+    if frames:
+        return dict(rate=machine.rate, stereo_frames=frames, peak=peak, sha256=pcm.hexdigest())
+    return None
 
 
 def replay(path, script, *, expected_sha256=None, require_checks=False, build_report=None, core_name="bsnes"):
@@ -146,7 +158,7 @@ def replay(path, script, *, expected_sha256=None, require_checks=False, build_re
     (folder / "script.json").write_bytes(data)
     (folder / "game.sfc").write_bytes(rom)
     try:
-        capture(Emulator(core_name, rom), steps, folder, report["trace"])
+        report["audio"] = capture(Emulator(core_name, rom), steps, folder, report["trace"])
         for row in report["trace"]:
             if sha(read_file(folder / row["file"], 256 * 1024)) != row["png_sha256"]:
                 raise ValueError("Archived frame differs from capture")

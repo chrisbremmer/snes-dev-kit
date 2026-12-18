@@ -6,6 +6,10 @@
 
 The dual-core review passed 177 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 156 tests and skipped 21 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
 
+## Sustained sound commands
+
+The [burst test](experiments/orbit-c/stress.md) measured all 1,024 consecutive pitches in each of eight runs through four sequence wraps. The last pending pitch won when cues competed. Assembly and C produced 1,152 unequal channel samples on Snes9x and none on bsnes. Keep the experimental timer out of both starters.
+
 ## Retained bench pair
 
 [Bench rechecks](docs/rehearsal.md#check-the-same-pair-later) bind both games to a single private token. The reference routes now require non-silent PCM and repeatable bsnes audio. Rechecks reject changed sources, scripts, traces, captures, reports and ROMs. Rebuild the local host with `tools/setup.sh` to reject missing video callbacks and audio overflows. The simulator also blocks a second transfer after journal rollback while the slot retains the first write count.
@@ -139,7 +143,7 @@ A separate [worker exit test](experiments/save-counter/README.md#interrupted-bac
 
 | Risk | Next gate |
 |---|---|
-| Two trusted examples cannot establish a general SDK | Exercise consecutive sound commands, deeper calls and other workloads before expanding C support. |
+| Two trusted examples cannot establish a general SDK | Exercise competing sound delivery, deeper calls and other workloads before expanding C support. |
 | Native tools and cores execute locally, upstream builds emit warnings | Measure memory limits and subprocess cleanup beyond the preview worker. Resolve [embedded data provenance and notice questions](docs/dependency-audit.md), review warnings and test more OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Keep local session capabilities private. Keep the MCP prototype read-only. |
 | Prices, firmware, USB behavior and save flushing vary | Keep save conflicts blocked. Review retention, deletion and recovery from host failure before considering persistent storage. Require separate approval for qualification. |

@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Exercised 1,024 consecutive changes on the experimental sound timer and documented competing cue loss.
+
 - Added read-only rechecks for paired bench rehearsals, replay audio summaries and native callback checks for missing video and dropped audio.
 
 - Blocked repeat simulated writes after journal rollback and rejected file replacements between inspection and opening under trusted parent directories.

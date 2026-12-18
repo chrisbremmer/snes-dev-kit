@@ -6,9 +6,14 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory, mkdtemp
 
-from emulation import Emulator, VIDEO_SIZE, cores, png
-from replay import mask, parse_script, sha
-from sdk import KIT, build, run
+if __package__:
+    from .emulation import Emulator, VIDEO_SIZE, cores, png
+    from .replay import mask, parse_script, sha
+    from .sdk import KIT, build, run
+else:
+    from emulation import Emulator, VIDEO_SIZE, cores, png
+    from replay import mask, parse_script, sha
+    from sdk import KIT, build, run
 
 BASELINE = 'ca7890bacc836916f1992cad339f5b9397a7ce922176c2862f59fa059f2f718f'
 # Independent of replay.BUTTONS. The ROM copies the upper 12 controller
@@ -20,12 +25,32 @@ COLORS = {
 }
 
 
-def check(core):
-    built = build(KIT / 'experiments/pad-check')
+PANEL = '12f20ba19ee421269d11fc61c7322a15d044f9bf7fc7a82b063f5da149551015'
+LABELS = 'up down left right b y a x l r select start'.split()
+
+
+def lamps(raw, buttons):
+    if len(raw) < VIDEO_SIZE:
+        raise ValueError("Missing panel frame")
+    pixels = memoryview(raw)[:VIDEO_SIZE].cast('H')
+    measured = {}
+    for i, label in enumerate(LABELS + ['neutral']):
+        x, y = 44 + 56*(i % 4), 60 + 48*(i // 4)
+        lit = not buttons if label == 'neutral' else label in buttons
+        expected = 0x07ff if lit else 0x39c7
+        measured[label] = pixels[y*256 + x]
+        if measured[label] != expected:
+            raise ValueError(f"Unexpected {label} lamp for {buttons}: {measured[label]:04x}")
+    return measured
+
+
+def check(core, panel=False):
+    expected = PANEL if panel else BASELINE
+    built = build(KIT / ('experiments/pad-panel' if panel else 'experiments/pad-check'))
     rom = Path(built['artifact']).read_bytes()
-    if sha(rom) != BASELINE or built['sha256'] != BASELINE:
+    if sha(rom) != expected or built['sha256'] != expected:
         raise ValueError('Unexpected Pad Check ROM')
-    root = KIT / 'artifacts' / BASELINE / 'pads'
+    root = KIT / 'artifacts' / expected / 'pads'
     if root.resolve() != root:
         raise ValueError('Redirected output')
     root.mkdir(parents=True, exist_ok=True)
@@ -41,36 +66,52 @@ def check(core):
     steps.extend(dict(label=b, frames=6, buttons=[b], different_from='idle') for b in COLORS)
     steps.extend([dict(label='chord', frames=6, buttons=['b', 'right', 'a', 'x', 'l', 'r'],
                        different_from='idle'), dict(label='release', frames=6, same_as='idle')])
+    if panel:
+        held = ['right', 'a', 'l', 'r']
+        for i, label in enumerate(('four', 'three', 'two', 'one')):
+            steps.append(dict(label=label, frames=6, buttons=held[i:], different_from='idle'))
+        steps.append(dict(label='neutral', frames=6, same_as='idle'))
     script = json.dumps(dict(schema=1, steps=steps), indent=2).encode()
     (out / 'script.json').write_bytes(script)
     report['script_sha256'] = sha(script)
     machine = Emulator(core, rom)
+    hashes = {}
     for step in parse_script(script):
         pad = mask(step)
         for _ in range(step['frames']):
             raw = machine.step(pad)
-        color = sum(COLORS[b] for b in step.get('buttons', []))
-        if raw[:VIDEO_SIZE] != color.to_bytes(2, 'little') * (VIDEO_SIZE // 2):
-            raise ValueError(f"Unexpected {core} input at {step['label']}")
+        buttons = step.get('buttons', [])
+        if panel:
+            result = dict(lamps=lamps(raw, buttons))
+        else:
+            color = sum(COLORS[b] for b in buttons)
+            if raw[:VIDEO_SIZE] != color.to_bytes(2, 'little') * (VIDEO_SIZE // 2):
+                raise ValueError(f"Unexpected {core} input at {step['label']}")
+            result = dict(rgb565=color)
         image, _ = png(raw)
+        hashes[step['label']] = sha(image)
+        if ('same_as' in step and hashes[step['same_as']] != sha(image)
+                or 'different_from' in step and hashes[step['different_from']] == sha(image)):
+            raise ValueError('Unexpected pad image transition')
         path = out / (step['label'] + '.png')
         path.write_bytes(image)
         if path.read_bytes() != image:
             raise ValueError('Capture changed')
-        report['trace'].append(dict(**step, pad=pad, rgb565=color, png_sha256=sha(image)))
+        report['trace'].append(dict(**step, pad=pad, **result, png_sha256=sha(image)))
     if (out / 'pad.sfc').read_bytes() != rom or (out / 'script.json').read_bytes() != script:
         raise ValueError('Archived inputs changed')
     (out / 'verification.json').write_text(json.dumps(report, indent=2))
-    return dict(core=core, sha256=BASELINE, captures=len(report['trace']), evidence=str(out))
+    return dict(core=core, sha256=expected, captures=len(report['trace']), evidence=str(out))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('core', choices=cores, help='Snes9x is for personal noncommercial use')
+    parser.add_argument('--panel', action='store_true', help='check labeled lamps')
     args = parser.parse_args()
     # Isolate relative companion lookups and keep native diagnostics off JSON stdout.
     with TemporaryDirectory() as cwd:
         os.chdir(cwd)
         with os.fdopen(os.dup(1), 'w') as output:
             os.dup2(2, 1)
-            print(json.dumps(check(args.core)), file=output)
+            print(json.dumps(check(args.core, args.panel)), file=output)

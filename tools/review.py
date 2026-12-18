@@ -11,7 +11,7 @@ import tempfile
 from mister_mock import BASELINE
 from verify import ROOT, verify
 from orbit_check import ROUTE
-from pad_check import BASELINE as PAD_ROM
+from pad_check import BASELINE as PAD_ROM, PANEL
 from save_check import BASELINE as SAVE_ROM
 
 
@@ -121,6 +121,10 @@ def review(both):
         if pad['sha256'] != PAD_ROM or pad['core'] != core or pad['captures'] != 15:
             raise ValueError('Unexpected controller evidence')
         print('Pad Check verified:', pad['evidence'])
+        panel = json.loads(run('tools/pad_check.py', core, '--panel'))
+        if panel['sha256'] != PANEL or panel['core'] != core or panel['captures'] != 20:
+            raise ValueError('Unexpected panel evidence')
+        print('Pad Panel verified:', panel['evidence'])
     saves = json.loads(run('tools/save_check.py', *(['--both'] if both else [])))
     if (saves['sha256'] != SAVE_ROM or saves['boots'] != (8 if both else 4)
             or saves['cores'] != (['bsnes', 'snes9x'] if both else ['bsnes'])):

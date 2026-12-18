@@ -13,6 +13,12 @@ Run `python3 tools/bench.py` after setup. Keep the returned token privately alon
 
 Use [reference screenshots](screenshots/README.md) to recognize scenes. Do not require an HDMI photograph to hash like a raw emulator frame. Both cartridges are ROM-only. Exclude the synthetic Save Counter from this first session.
 
+## Manual checks for a future authorized session
+
+1. Start with Reef Run. Check the title and music, then press and release Start. Confirm the fish moves in all four directions. Pause with Start, hold a direction and verify the screen stays frozen. Resume, collect the three stars and check that the win screen stays put. Select returns to the title.
+2. For Orbit Drop, let the first capsule fall past the ship. Confirm loss, press Select and restart. Catch the three capsules by steering right, left and right. Compare visible outcomes with the report. Record missing sound or input separately from video.
+3. If mapping is unclear, [Pad Panel](../experiments/pad-panel/README.md) is a separate, silent diagnostic. It requires its own reviewed ROM, target and authorization. Observe NEUTRAL at rest, then each of the 12 labels and the four-button release sequence. Record intercepted button combinations separately. The diagnostic is outside the paired bench token.
+
 ## Record privately after authorization
 
 Use a new local record per operation outside Git. Keep device identifiers, paths, photos, diagnostic output and any private notes out of the repository. Initially every observation below is **untested**.

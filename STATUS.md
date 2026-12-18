@@ -4,7 +4,11 @@
 
 ## Current verification
 
-The dual-core review passed 177 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 156 tests and skipped 21 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
+The dual-core review passed 193 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 170 tests and skipped 23 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
+
+## Controller display
+
+[Pad Panel](experiments/pad-panel/README.md) produced identical captures across both cores for all 20 checkpoints, including one-at-a-time releases from a four-button chord. Each frame check samples 13 lamp centers. The reviewed diagnostic hash is `12f20ba19ee421269d11fc61c7322a15d044f9bf7fc7a82b063f5da149551015`. It remains separate from the two-game receipt and any physical operation.
 
 ## Sustained sound commands
 

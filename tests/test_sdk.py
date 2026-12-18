@@ -1,11 +1,15 @@
 """Exercise the CLI from an unrelated working directory."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from tools.sdk import read_file
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +17,31 @@ SDK = ROOT / "tools/sdk.py"
 BASELINE = "bd4780741c23f0f3eb2283e03236782cf8d5b463404cac3ac1952fd6d904b6c4"
 needs_cc65 = unittest.skipUnless((ROOT / "toolchains/cc65/bin/ld65").exists(),
                                  "Run tools/setup.sh for build tests")
+
+
+class FileTests(unittest.TestCase):
+    def test_leaf_changed_between_check_and_open(self):
+        real_open = os.open
+        for kind in ("link", "fifo", "regular"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "leaf"
+                path.write_bytes(b"original")
+                self.assertEqual(read_file(path, 8), b"original")
+
+                def swap(leaf, flags):
+                    old = path.rename(path.with_name("original"))
+                    if kind == "link":
+                        path.symlink_to(old)
+                    elif kind == "fifo":
+                        self.assertTrue(flags & os.O_NONBLOCK)
+                        os.mkfifo(path)
+                    else:
+                        path.write_bytes(b"other")
+                    return real_open(leaf, flags)
+
+                with patch("tools.sdk.os.open", side_effect=swap):
+                    with self.assertRaises((OSError, ValueError)):
+                        read_file(path, 8)
 
 
 class SDKTests(unittest.TestCase):

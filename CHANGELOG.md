@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Blocked repeat simulated writes after journal rollback and rejected file replacements between inspection and opening under trusted parent directories.
+
 - Compared 14 Orbit Drop sound builds and checked the timed pair for identical audio within each emulator. Added pitch checks and local WAV recordings.
 
 - Measured Orbit Drop stack writes and post-draw scanlines on both emulator cores. Recorded the timing probe’s effect on audio.

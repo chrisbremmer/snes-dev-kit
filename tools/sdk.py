@@ -27,9 +27,15 @@ SHARED = ("graphics.py", "runtime.inc")
 
 
 def read_file(path, limit):
-    if not stat.S_ISREG(path.lstat().st_mode):
+    """Read a regular leaf under trusted parent directories."""
+    expected = path.lstat()
+    if not stat.S_ISREG(expected.st_mode):
         raise ValueError(f"Expected a regular file: {path}")
-    with path.open("rb") as source:
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as source:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(expected, opened):
+            raise ValueError(f"File changed while opening: {path}")
         data = source.read(limit + 1)
     if len(data) > limit:
         raise ValueError(f"{path.name} exceeds {limit} bytes")

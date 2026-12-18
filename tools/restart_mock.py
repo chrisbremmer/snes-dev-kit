@@ -87,9 +87,13 @@ def original(journal, slot, operation):
     if len(rows) != 1 or rows[0][0] != operation:
         raise ValueError("Unknown operation")
     key, target, sha, state = rows[0]
-    if not target or slot.execute("SELECT target FROM slot").fetchmany(2) != [(target,)]:
+    slots = slot.execute("SELECT target,writes FROM slot").fetchmany(2)
+    if not target or len(slots) != 1 or slots[0][0] != target:
         raise ValueError("Simulated target changed")
-    return Review(key, target, sha, f"games/SNES/{sha}.sfc"), state
+    writes = slots[0][1]
+    if type(writes) is not int or writes not in (0, 1):
+        raise ValueError("Invalid simulated write count")
+    return Review(key, target, sha, f"games/SNES/{sha}.sfc"), state, writes
 
 
 def transfer(folder, review, rom, fault="none"):
@@ -100,8 +104,8 @@ def transfer(folder, review, rom, fault="none"):
         raise ValueError("Fault injection requires a disposable worker")
     with locked(folder, consume=review.operation) as (journal, slot), slot:
         slot.execute("BEGIN IMMEDIATE")
-        planned, state = original(journal, slot, review.operation)
-        if planned != review or state != "consumed":
+        planned, state, writes = original(journal, slot, review.operation)
+        if planned != review or state != "consumed" or writes:
             raise ValueError("Altered or consumed review")
         if not isinstance(rom, bytes) or digest(rom) != planned.sha256:
             raise ValueError("Artifact changed")
@@ -129,10 +133,13 @@ def transfer(folder, review, rom, fault="none"):
 def recover(folder, operation):
     """Original operation lookup only. Both databases are opened read-only."""
     with locked(folder) as (journal, slot):
-        review, state = original(journal, slot, operation)
+        slot.execute("BEGIN")
+        review, state, writes = original(journal, slot, operation)
         if state not in ("uncertain", "acknowledged"):
             raise ValueError("No recorded transfer")
         row = slot.execute("SELECT data FROM files WHERE path=?", (review.path,)).fetchone()
+        if not writes and (state == "acknowledged" or row is not None):
+            raise ValueError("Inconsistent simulated write count")
         match = "missing" if row is None else ("match" if digest(row[0]) == review.sha256 else "mismatch")
         return Receipt(review, transfer=state, readback=match)
 

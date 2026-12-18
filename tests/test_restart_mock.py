@@ -38,6 +38,28 @@ class RestartTests(unittest.TestCase):
             initialize(self.root, b"another")
         self.assertEqual(self.send().readback, "match")
 
+    def test_stale_planned_journal_cannot_repeat_committed_write(self):
+        planned = self.journal.read_bytes()
+        self.assertEqual(self.send().transfer, "acknowledged")
+        self.sql("DELETE FROM files")
+        self.journal.write_bytes(planned)
+        with self.assertRaises(ValueError):
+            self.send()
+        self.assertEqual(self.sql("SELECT writes FROM slot"), [(1,)])
+        self.assertEqual(self.sql("SELECT * FROM files"), [])
+
+    def test_inconsistent_slot_history_blocks_readback(self):
+        self.send()
+        for count in (None, -1, 0, 0.5, 2, "invalid"):
+            self.sql("UPDATE slot SET writes=?", count)
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                recover(self.root, self.review.operation)
+        with closing(sqlite3.connect(self.journal)) as db, db:
+            db.execute("UPDATE operation SET state='uncertain'")
+        self.sql("UPDATE slot SET writes=0")
+        with self.assertRaises(ValueError):
+            recover(self.root, self.review.operation)
+
     def test_no_retry_even_after_missing_readback(self):
         # Model the already-committed journal entry from a pre-write crash.
         with closing(sqlite3.connect(self.journal)) as db, db:

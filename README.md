@@ -26,7 +26,7 @@ Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 
 
 ## Play your first game
 
-The tested setup uses an **Apple Silicon Mac** with Git, Apple Clang, Make and Python 3.9 or newer. First setup needs GitHub access. It fetches pinned cc65 and emulator revisions, checks Git objects and builds inside the checkout. Review the [dependency terms](docs/software.md) before setup. Use trusted source only.
+The tested setup uses an **Apple Silicon Mac** with Git, Apple Clang, Make and Python 3.9 or newer. First setup needs GitHub access. It fetches pinned cc65 and emulator revisions, checks Git objects and builds inside the checkout. Review the [dependency terms](docs/software.md) before setup. Use trusted source only. Setup rejects redirected dependency roots and selected output paths. Incremental builds reuse local caches. A clean Git diff cannot establish the origin of ignored objects or binaries. Use a fresh checkout if trust is uncertain.
 
 ```sh
 git clone https://github.com/chrisbremmer/snes-dev-kit.git

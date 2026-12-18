@@ -28,10 +28,15 @@ class Emulator:
         self._started = False
         if Emulator._loaded:
             raise RuntimeError("Use a new process for another ROM or core")
+        if __package__:
+            from .readiness import native_paths
+        else:
+            from readiness import native_paths
+        core, host = native_paths(name)
         Emulator._loaded = True
         self.rom = rom_bytes
-        self.core = c.CDLL(str(ROOT / 'toolchains' / cores[name]), mode=c.RTLD_GLOBAL)
-        self.host = c.CDLL(str(ROOT / 'build/core.dylib'))
+        self.core = c.CDLL(str(core), mode=c.RTLD_GLOBAL)
+        self.host = c.CDLL(str(host))
         self.host.boot.argtypes = [c.c_char_p]
         self.host.step.argtypes = [c.c_uint, c.c_void_p]
         self.rate = self.host.boot(self.rom)
@@ -65,7 +70,7 @@ class Emulator:
             raise ValueError("Expected a 12-bit controller mask")
         self._started = True
         size = self.host.step(mask, self.buf)
-        if size and (not VIDEO_SIZE <= size <= len(self.buf) or size % 4):
+        if not VIDEO_SIZE <= size <= len(self.buf) or size % 4:
             raise RuntimeError("Invalid frame size")
         return self.buf[:size]
 

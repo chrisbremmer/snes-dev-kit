@@ -72,3 +72,30 @@ class ReadinessTests(unittest.TestCase):
         checks = readiness.check()["checks"]
         self.assertFalse(checks["host"]["ok"])
         self.assertFalse(checks["bsnes"]["ok"])
+
+    def test_optional_core_requires_its_own_clean_checkout(self):
+        core = self.root / "toolchains" / readiness.cores["snes9x"]
+        core.parent.mkdir(parents=True)
+        (core.parent.parent / ".git").mkdir()
+        core.touch()
+        with self.assertRaises(ValueError):
+            readiness.native_paths("snes9x")
+        self.revision = readiness.PINS["snes9x"]
+        self.assertEqual(readiness.native_paths("snes9x"), (core, self.host))
+        self.dirty = True
+        with self.assertRaises(ValueError):
+            readiness.native_paths("snes9x")
+
+    def test_redirected_native_host(self):
+        self.host.unlink()
+        self.host.symlink_to(self.core)
+        with self.assertRaises(ValueError):
+            readiness.native_paths("bsnes")
+
+    def test_identity_uses_regular_bounded_libraries(self):
+        self.assertEqual(readiness.native_hashes('bsnes')[self.host.name],
+                         hashlib.sha256(self.host.read_bytes()).hexdigest())
+        with self.host.open('wb') as file:
+            file.truncate(32*1024*1024 + 1)
+        with self.assertRaisesRegex(ValueError, 'exceeds'):
+            readiness.native_hashes('bsnes')

@@ -7,13 +7,15 @@ import sys
 from tempfile import TemporaryDirectory, mkdtemp
 
 if __package__:
+    from . import readiness
     from .emulation import Emulator, VIDEO_SIZE, cores, png
     from .replay import mask, parse_script, sha
-    from .sdk import KIT, build, run
+    from .sdk import KIT, build
 else:
+    import readiness
     from emulation import Emulator, VIDEO_SIZE, cores, png
     from replay import mask, parse_script, sha
-    from sdk import KIT, build, run
+    from sdk import KIT, build
 
 BASELINE = 'ca7890bacc836916f1992cad339f5b9397a7ce922176c2862f59fa059f2f718f'
 # Independent of replay.BUTTONS. The ROM copies the upper 12 controller
@@ -57,10 +59,8 @@ def check(core, panel=False):
     out = Path(mkdtemp(dir=root))
     built['artifact'] = 'pad.sfc'
     (out / 'pad.sfc').write_bytes(rom)
-    binary = KIT / 'toolchains' / cores[core]
     report = dict(build=built, core=core, command=sys.argv,
-                  revision=run(['git', 'rev-parse', 'HEAD'], binary.parent),
-                  binaries={p.name: sha(p.read_bytes()) for p in (binary, KIT / 'build/core.dylib')},
+                  revision=readiness.PINS[core], binaries=readiness.native_hashes(core),
                   trace=[])
     steps = [dict(label='idle', frames=60)]
     steps.extend(dict(label=b, frames=6, buttons=[b], different_from='idle') for b in COLORS)

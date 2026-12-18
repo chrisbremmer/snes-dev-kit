@@ -57,7 +57,8 @@ def verify(both=False, root=ROOT, run=subprocess.run):
             run([sys.executable, 'tools/reef.py', 'test', core, '--rom', str(candidate), '--stage', tmp],
                 cwd=root, env=env, check=True, timeout=60)
             trace = json.loads((staged / core / 'trace.json').read_text())
-            if (trace.get('passed') is not True or trace['rom_sha256'] != digest
+            if (trace.get('passed') is not True or trace.get('core') != core
+                    or trace['rom_sha256'] != digest
                     or candidate.read_bytes() != data
                     or not (staged / core / 'reef.sfc').is_file()
                     or (staged / core / 'reef.sfc').read_bytes() != data):

@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 
 import emulation
+import readiness
 import sdk
 import save_recovery
 from save_archive import backup, restore
@@ -105,15 +106,17 @@ def check(both):
     out = Path(mkdtemp(dir=base))
     (out / 'counter.sfc').write_bytes(rom)
     cores = ['bsnes', 'snes9x'] if both else ['bsnes']
-    binaries = {core: ROOT / 'toolchains' / emulation.cores[core] for core in cores}
-    binaries['host'] = ROOT / 'build/core.dylib'
-    revisions = {name: sdk.run(['git', 'rev-parse', 'HEAD'],
-                               ROOT / 'toolchains' / Path(emulation.cores[name]).parts[0])
-                 for name in cores}
+    binaries = {}
+    for core in cores:
+        hashes = readiness.native_hashes(core)
+        binaries[core] = hashes[Path(emulation.cores[core]).name]
+        if binaries.setdefault('host', hashes['core.dylib']) != hashes['core.dylib']:
+            raise ValueError('Host changed between cores')
+    revisions = {name: readiness.PINS[name] for name in cores}
     manifest = dict(core_checkouts=revisions, inspection=inspection, usage=usage, toolchain=tools,
                     command='python3 tools/save_check.py' + (' --both' if both else ''),
                     sources={name: digest(data) for name, data in files.items()},
-                    binaries={k: digest(v.read_bytes()) for k, v in binaries.items()},
+                    binaries=binaries,
                     runs=[], backups=[], recovery={})
     for index, core in enumerate(cores):
         target = cores[(index+1) % len(cores)]

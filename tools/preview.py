@@ -14,8 +14,10 @@ import secrets
 import re
 
 if __package__:
+    from .sdk import read_file
     from .emulation import Emulator as Native, VIDEO_SIZE, cores, inspect_rom
 else:
+    from sdk import read_file
     from emulation import Emulator as Native, VIDEO_SIZE, cores, inspect_rom
 
 
@@ -90,7 +92,7 @@ class Emulator:
             self.channel.settimeout(STEP_TIMEOUT)
             self.channel.sendall(mask.to_bytes(2, 'little'))
             size = int.from_bytes(_receive(self.channel, 4, deadline), 'little')
-            if size and (size < VIDEO_SIZE or size > VIDEO_SIZE + 8192 or size % 4):
+            if not VIDEO_SIZE <= size <= VIDEO_SIZE + 8192 or size % 4:
                 raise RuntimeError('Invalid preview frame size')
             return _receive(self.channel, size, deadline)
         except (OSError, EOFError, RuntimeError) as exc:
@@ -258,9 +260,9 @@ if __name__ == '__main__':
     parser.add_argument('rom', type=Path)
     parser.add_argument('--core', choices=cores, default='bsnes')
     args = parser.parse_args()
-    if args.rom.is_symlink() or not args.rom.is_file():
-        parser.error('Choose a regular trusted ROM file')
-    with args.rom.open('rb') as f:
-        game = Emulator(args.core, f.read(32769))
+    try:
+        game = Emulator(args.core, read_file(args.rom, 32768))
+    except (OSError, ValueError, RuntimeError) as exc:
+        parser.error(str(exc))
     print(args.core, game.info['sha256'], flush=True)
     serve(game)

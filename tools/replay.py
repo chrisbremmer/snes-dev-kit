@@ -12,9 +12,11 @@ import tempfile
 import zlib
 
 if __package__:
+    from . import readiness
     from .emulation import Emulator, ROOT, VIDEO_SIZE, cores, png
     from .sdk import inspect_rom, read_file
 else:
+    import readiness
     from emulation import Emulator, ROOT, VIDEO_SIZE, cores, png
     from sdk import inspect_rom, read_file
 
@@ -136,14 +138,11 @@ def replay(path, script, *, expected_sha256=None, require_checks=False, build_re
         raise ValueError("ROM SHA-256 differs from expected build")
     if build_report is not None and build_report.get("sha256") != digest:
         raise ValueError("Build report does not match replay ROM")
-    core = ROOT / "toolchains" / cores[core_name]
-    binaries = [core, ROOT / "build/core.dylib"]
     report = {
         "schema": 1, "command": sys.argv, "platform": platform.platform(),
         "python": platform.python_version(), "zlib": zlib.ZLIB_RUNTIME_VERSION,
-        "core": core_name, "core_revision": subprocess.check_output(
-            ["git", "-C", str(core.parent), "rev-parse", "HEAD"], text=True, timeout=5).strip(),
-        "binary_sha256": {p.name: sha(p.read_bytes()) for p in binaries},
+        "core": core_name, "core_revision": readiness.PINS[core_name],
+        "binary_sha256": readiness.native_hashes(core_name),
         "source_sha256": {name: sha((ROOT / "tools" / name).read_bytes())
                           for name in ("replay.py", "emulation.py", "cartridge.py", "sdk.py")},
         "rom_sha256": digest, "script_sha256": sha(data), "trace": [], "passed": False,
@@ -165,6 +164,8 @@ def replay(path, script, *, expected_sha256=None, require_checks=False, build_re
         if (read_file(folder / "game.sfc", 32768) != rom
                 or read_file(folder / "script.json", MAX_SCRIPT) != data):
             raise ValueError("Archived replay inputs changed")
+        if report["binary_sha256"] != readiness.native_hashes(core_name):
+            raise ValueError("Replay runtime changed during capture")
         report["passed"] = True
     except (RuntimeError, ValueError, OSError) as error:
         report["error"] = str(error)

@@ -174,10 +174,16 @@ class WorkerTests(TestCase):
 
     @patch('tools.preview.STEP_TIMEOUT', 0.2)
     def test_hung_step_invalid_length_and_crash_reaped(self):
-        for command in ('time.sleep(10)', 's.sendall((999999).to_bytes(4,"little"))', 's.close()'):
+        for command in ('s.sendall(bytes(4))', 'time.sleep(10)', 's.sendall((999999).to_bytes(4,"little"))', 's.close()'):
             with self.subTest(command=command):
                 game = self.worker('s.sendall((32000).to_bytes(4,"little")); f.read(2); ' + command)
                 self.addCleanup(game.close)
                 with self.assertRaises(RuntimeError):
                     game.step(4095)
                 self.assertIsNotNone(self.child.poll())
+
+    def test_native_empty_frame_rejected(self):
+        game = Mock(buf=bytearray(256*224*2 + 8192))
+        game.host.step.return_value = 0
+        with self.assertRaisesRegex(RuntimeError, 'frame size'):
+            Emulator.step(game, 0)

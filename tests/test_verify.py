@@ -46,6 +46,7 @@ class CandidateTests(unittest.TestCase):
             (self.root/'examples').mkdir(exist_ok=True)
             (self.root/'examples/game.s').write_text('changed')
         (out/'trace.json').write_text(json.dumps({
+            'core': 'bsnes' if self.fault == 'same-core' else core,
             'sha256': {'game.wav': sha},
             'trace': [[scene, 0, 1, 0, sha] for scene in scenes],
             'passed': self.fault != 'fail',
@@ -53,7 +54,7 @@ class CandidateTests(unittest.TestCase):
         }))
 
     def test_failed_candidate_never_replaces_live_rom(self):
-        for self.fault in ('b.sfc', 'bsnes', 'snes9x', 'fail', 'digest', 'audio', 'source', 'missing', 'copy'):
+        for self.fault in ('b.sfc', 'bsnes', 'snes9x', 'fail', 'digest', 'audio', 'source', 'missing', 'copy', 'same-core'):
             with self.subTest(fault=self.fault):
                 with self.assertRaises((ValueError, subprocess.TimeoutExpired)):
                     verify(True, self.root, self.simulate)

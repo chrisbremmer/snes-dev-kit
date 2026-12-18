@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from cartridge import inspect_rom
+from sdk import read_file
 
 from emulation import Emulator, cores, png
 
@@ -20,9 +21,7 @@ parser.add_argument('--stage', type=Path, help=argparse.SUPPRESS)
 args = parser.parse_args()
 name = args.core
 core = Path('toolchains') / cores[name]
-if args.rom.stat().st_size != 32768:
-    parser.error('Expected a 32 KiB template build')
-rom = args.rom.read_bytes()
+rom = read_file(args.rom, 32768)
 info = inspect_rom(rom)
 if info['size'] != 32768 or (args.action == 'test' and info['title'] != 'REEF RUN'):
     parser.error('Regression tests require the 32 KiB Reef Run example')
@@ -93,13 +92,13 @@ def test():
         return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True).strip()
     binaries = [core,Path('build/core.dylib'),Path('toolchains/cc65/bin/ca65'),
                 Path('toolchains/cc65/bin/ld65')]
-    report = dict(rom_sha256=digest, checksum=hex(check), reset=hex(reset),
+    report = dict(core=name, rom_sha256=digest, checksum=hex(check), reset=hex(reset),
                   command=sys.argv, platform=platform.platform(), python=platform.python_version(),
                   clang=command('clang','--version').splitlines()[0],
                   tools={p.name:command(str(p),'-V') for p in binaries[2:]},
                   revisions={d:command('git','-C','toolchains/'+d,'rev-parse','HEAD')
                              for d in ('cc65',cores[name].split('/')[0])},
-                  sha256={p.name if p.parent == out else str(p):hashlib.sha256(p.read_bytes()).hexdigest()
+                  sha256={p.name if p.parent == out else str(p):hashlib.sha256(read_file(p, 32*1024*1024)).hexdigest()
                           for p in binaries+[out/'game.wav']},
                   rate=rate,peak=peak,columns=['scene','pad','frames','red_x','png_sha256'],
                   trace=trace)

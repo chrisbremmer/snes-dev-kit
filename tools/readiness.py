@@ -11,6 +11,7 @@ else:
     from sdk import read_file, run
 
 PIN = "79d7f9de218b6ffa65a80bbdc5828532bc239232"
+PINS = {"bsnes": PIN, "snes9x": "af870e0e46e02c64818d02db221040cc06d4aafc"}
 CORE_API = {"retro_init", "retro_load_game", "retro_run", "retro_get_system_av_info",
             "retro_set_environment", "retro_set_video_refresh", "retro_set_audio_sample",
             "retro_set_audio_sample_batch", "retro_set_input_poll", "retro_set_input_state",
@@ -23,11 +24,27 @@ def local(path):
     return path
 
 
-def checkout(directory):
-    if not local(directory / ".git").is_dir() or run(["git", "rev-parse", "HEAD"], directory) != PIN:
-        raise ValueError("Missing or unexpected bsnes checkout")
+def checkout(directory, name="bsnes"):
+    if not local(directory / ".git").is_dir() or run(["git", "rev-parse", "HEAD"], directory) != PINS[name]:
+        raise ValueError(f"Missing or unexpected {name} checkout")
     run(["git", "diff", "--no-ext-diff", "--quiet", "HEAD", "--"], directory)
-    return {"revision": PIN}
+    return {"revision": PINS[name]}
+
+
+def native_paths(name):
+    """Validate the requested checkout before loading either local library."""
+    core = local(ROOT / "toolchains" / cores[name])
+    host = local(ROOT / "build/core.dylib")
+    checkout(ROOT / "toolchains" / cores[name].split("/")[0], name)
+    if not core.is_file() or not host.is_file():
+        raise ValueError("Missing emulator or host. Run tools/setup.sh")
+    return core, host
+
+
+def native_hashes(name):
+    """Use the same checked paths and bounds for each evidence producer."""
+    return {path.name: hashlib.sha256(read_file(path, 32 * 1024 * 1024)).hexdigest()
+            for path in native_paths(name)}
 
 
 def library(path, required):

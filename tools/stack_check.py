@@ -10,10 +10,11 @@ import sys
 import tempfile
 
 if __package__:
-    from . import compare_loop as loop, emulation, sdk
+    from . import compare_loop as loop, emulation, readiness, sdk
 else:
     import compare_loop as loop
     import emulation
+    import readiness
     import sdk
 
 WINDOW = 256
@@ -103,7 +104,6 @@ def check(both):
     folder = Path(tempfile.mkdtemp(dir=root))
     report = dict(command=sys.argv, tools=tools, rom_sha256=ROM_IDS, route=loop.route(),
                   listing=loop.sha(listing), compiler=loop.sha(loop.COMPILER.read_bytes()),
-                  host=loop.sha((sdk.KIT / 'build/core.dylib').read_bytes()),
                   sources={k: loop.sha(v) for k, v in {**files, 'loop.c': source}.items()},
                   drivers={k: loop.sha((sdk.KIT/'tools'/k).read_bytes()) for k in
                            ('stack_check.py','compare_loop.py','emulation.py')}, cores={})
@@ -112,9 +112,10 @@ def check(both):
             raise ValueError('Unexpected Orbit build')
         (folder / (variant+'.sfc')).write_bytes(rom)
     for name in (['bsnes','snes9x'] if both else ['bsnes']):
-        path = sdk.KIT / 'toolchains' / emulation.cores[name]
-        entry = dict(revision=sdk.run(['git','rev-parse','HEAD'], path.parent),
-                     binary=loop.sha(path.read_bytes()))
+        hashes = readiness.native_hashes(name)
+        if report.setdefault('host', hashes['core.dylib']) != hashes['core.dylib']:
+            raise ValueError('Host changed between cores')
+        entry = dict(revision=readiness.PINS[name], binary=hashes[Path(emulation.cores[name]).name])
         for variant, (rom, _) in pair.items():
             runs = [probe(name, variant, rom, fill) for fill in (None, 0x55, 0xaa)]
             peak = summarize(runs)

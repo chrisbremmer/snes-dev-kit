@@ -4,13 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 import platform
-import stat
-import subprocess
 import sys
 
 if __package__:
+    from . import readiness, sdk
     from .cartridge import inspect_rom
 else:
+    import readiness, sdk
     from cartridge import inspect_rom
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,10 +44,7 @@ def ship_x(frame):
 
 
 def read_game(path):
-    if not stat.S_ISREG(path.lstat().st_mode):
-        raise ValueError("Expected a regular ROM file")
-    with path.open("rb") as source:
-        rom = source.read(32769)
+    rom = sdk.read_file(path, 32768)
     if len(rom) != 32768 or inspect_rom(rom)["title"] != "ORBIT DROP":
         raise ValueError("Expected the 32 KiB ORBIT DROP cartridge")
     return rom
@@ -55,25 +52,21 @@ def read_game(path):
 
 def capture(name, path, out, *, retain_pcm=False):
     if __package__:
-        from .emulation import Emulator, cores, png
+        from .emulation import Emulator, png
     else:
-        from emulation import Emulator, cores, png
+        from emulation import Emulator, png
 
     rom = read_game(path)
     if out.parent.absolute() != out.parent.resolve():
         raise ValueError("Refusing redirected output directory")
     out.mkdir()
     (out / "orbit.sfc").write_bytes(rom)
-    binaries = [ROOT / "toolchains" / cores[name], ROOT / "build/core.dylib"]
-    revision = subprocess.check_output(
-        ["git", "-C", str(binaries[0].parent), "rev-parse", "HEAD"],
-        text=True, timeout=5).strip()
     trace = []
     report = {
         "command": sys.argv, "python": platform.python_version(),
         "platform": platform.platform(), "rom_sha256": sha(rom),
-        "core": name, "core_revision": revision, "passed": False,
-        "binary_sha256": {p.name: sha(p.read_bytes()) for p in binaries},
+        "core": name, "core_revision": readiness.PINS[name], "passed": False,
+        "binary_sha256": readiness.native_hashes(name),
         "trace": trace,
     }
     machine = Emulator(name, rom)

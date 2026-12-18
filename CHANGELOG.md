@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Checked setup destinations, pinned emulator sources and cross-run binary identities. Rejected missing frames and malformed mock journal IDs. Documented first-session risks and loader assumptions.
+
 - Added Pad Panel, an original controller diagnostic with 12 labeled buttons and a neutral indicator. Both cores matched on 20 captures.
 
 - Exercised 1,024 consecutive changes on the experimental sound timer and documented competing cue loss.

@@ -13,6 +13,6 @@ The runner creates a temporary tree containing the selected source files from to
 
 The Python suite runs with a temporary home and temporary storage. Existing skip conditions exclude tests that require assembled ROMs, compiled cores or the optional C compiler. The simulated browser checks then run with Node. The runner returns nonzero for a failed command or timeout. No CI workflow, package installation or remote service is required.
 
-On the local Mac, source manifest `41ee0efebedee8a03bafa24570efef8069ec5b0ed975b6ec05e1ab304c1b46fc` selected 107 files and discovered 193 Python tests. Of those, 170 passed and 23 skipped. The simulated gamepad checks passed. Any verification paths printed by temporary fixtures disappear at exit. Counts evolve as tests are added.
+On the local Mac, source manifest `535efc736a9f059795a32cedf9335e6f3a8ee74697b29642d4812e568325369b` selected 108 files and discovered 202 Python tests. Of those, 179 passed and 23 skipped. The simulated gamepad checks passed. Any verification paths printed by temporary fixtures disappear at exit. Counts evolve as tests are added.
 
 The copy isolates inputs from developer build products. It does not sandbox code or enforce network isolation. Run trusted source only. Passing this check cannot establish emulator behavior, host compatibility on other operating systems or physical hardware support.

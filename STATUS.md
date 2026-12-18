@@ -4,7 +4,13 @@
 
 ## Current verification
 
-The dual-core review passed 193 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 170 tests and skipped 23 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
+The dual-core review passed 202 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 179 tests and skipped 23 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
+
+## Pre-arrival review
+
+[Architecture and outstanding gates](docs/pre-arrival.md) · [Loader assessment](docs/arrival.md#loader-review-before-first-boot)
+
+Both original ROMs and the controller panel retained their hashes. A fresh paired rehearsal passed and the earlier retained pair still rechecked. Setup guards, pinned emulator checkouts, shared binary identities, empty frame rejection and damaged journal handling have regression coverage. The dual-core stack probe repeated the four-byte observation. No target, installation, write or hardware behavior has been verified on MiSTER Pi.
 
 ## Controller display
 

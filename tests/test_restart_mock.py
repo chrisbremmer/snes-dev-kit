@@ -179,6 +179,22 @@ class RestartTests(unittest.TestCase):
             recover(self.root, self.review.operation)
         self.assertEqual(self.sql("SELECT writes FROM slot"), [(1,)])
 
+    def test_corrupt_journal_identity_never_returns_a_receipt(self):
+        self.send()
+        for field, value in [('sha', '../bad'), ('sha', bytes(64)), ('id', 'bad'),
+                             ('target', 'unrecognized')]:
+            with self.subTest(field=field), closing(sqlite3.connect(self.journal)) as db:
+                with db:
+                    db.execute('UPDATE operation SET id=?, target=?, sha=?',
+                               (self.review.operation, self.review.target, self.review.sha256))
+                    db.execute(f'UPDATE operation SET {field}=?', (value,))
+                if field == 'target':
+                    self.sql('UPDATE slot SET target=?', value)
+                key = value if field == 'id' else self.review.operation
+                with self.assertRaisesRegex(ValueError, 'journal identity'):
+                    recover(self.root, key)
+        self.assertEqual(self.sql("SELECT writes FROM slot"), [(1,)])
+
     def test_repeat_inspection_reads_current_bytes_without_repair(self):
         self.send()
         for state, statement in [

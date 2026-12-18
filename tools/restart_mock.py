@@ -6,6 +6,7 @@ import fcntl
 import json
 import multiprocessing
 import os
+import re
 from pathlib import Path
 import sqlite3
 import stat
@@ -87,8 +88,13 @@ def original(journal, slot, operation):
     if len(rows) != 1 or rows[0][0] != operation:
         raise ValueError("Unknown operation")
     key, target, sha, state = rows[0]
+    if (not all(isinstance(value, str) for value in (key, target, sha))
+            or not re.fullmatch("[0-9a-f]{32}", key)
+            or not re.fullmatch("mock-[0-9a-f]{32}", target)
+            or not re.fullmatch("[0-9a-f]{64}", sha)):
+        raise ValueError("Invalid simulated journal identity")
     slots = slot.execute("SELECT target,writes FROM slot").fetchmany(2)
-    if not target or len(slots) != 1 or slots[0][0] != target:
+    if len(slots) != 1 or slots[0][0] != target:
         raise ValueError("Simulated target changed")
     writes = slots[0][1]
     if type(writes) is not int or writes not in (0, 1):

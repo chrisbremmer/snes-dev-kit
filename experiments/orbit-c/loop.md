@@ -38,3 +38,5 @@ Video matched on all 1,098 steps per core in the local trial. The accumulated vi
 - Static inspection shows one JSR return address, two extra hardware stack bytes during physics. The listing uses no other push, nested call or software stack access. A separate [stack probe](stack.md) observed four bytes of stack writes in both builds. The [post-draw probe](vblank.md) measured remaining whole scanlines on staged builds.
 - This compiler emits 8-bit immediate LDX instructions, so the wrapper switches indexes to 8 bits and restores 16-bit width on return. X and Y may be clobbered. The ship coordinate moves from address zero to unused byte 2. The game depends on a fixed direct-page layout, an even ship coordinate and duplicated catch bounds. The byte access convention remains compiler-specific.
 - Keep the experiment separate from the assembly starter. Changes involving parameters, nested calls, wider values or a runtime library require a new memory layout and calling convention review.
+
+The [follow-up audio trial](audio.md) separates guard effects from sound scheduling and compares recorded samples in both emulators.

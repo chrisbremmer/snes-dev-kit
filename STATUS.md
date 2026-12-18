@@ -4,7 +4,11 @@
 
 ## Current verification
 
-The final dual-core review passed 161 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 141 tests and skipped 20 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
+The dual-core review passed 177 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 156 tests and skipped 21 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
+
+## Audio timing trial
+
+All 14 [Orbit Drop variants](experiments/orbit-c/audio.md) preserved video and 40 checkpoints across 1,098 steps in each emulator. Only the combination of next-update dispatch and timer sampling gave matching assembly and hybrid PCM on both cores among the scheduling strategies tested. Six melody and ten gameplay cues passed pitch checks on both channels. Local WAVs and trace evidence stay under the trial directory. [Decision 0015](docs/decisions/0015-orbit-timing.md) keeps the starter driver unchanged because of the added delay and potential for competing commands to collapse.
 
 ## Reef Run baseline
 
@@ -131,7 +135,7 @@ A separate [worker exit test](experiments/save-counter/README.md#interrupted-bac
 
 | Risk | Next gate |
 |---|---|
-| Two trusted examples cannot establish a general SDK | Investigate audio timing and exercise deeper calls and other workloads before expanding C support. |
+| Two trusted examples cannot establish a general SDK | Exercise consecutive sound commands, deeper calls and other workloads before expanding C support. |
 | Native tools and cores execute locally, upstream builds emit warnings | Measure memory limits and subprocess cleanup beyond the preview worker. Resolve [embedded data provenance and notice questions](docs/dependency-audit.md), review warnings and test more OS versions before packaging. |
 | Browser session and untrusted metadata could expose local controls | Keep preview input-only. Preview request tests cover origin, token, duplicate headers and input length. Keep local session capabilities private. Keep the MCP prototype read-only. |
 | Prices, firmware, USB behavior and save flushing vary | Keep save conflicts blocked. Review retention, deletion and recovery from host failure before considering persistent storage. Require separate approval for qualification. |

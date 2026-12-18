@@ -22,7 +22,7 @@ Both screenshots are actual **bsnes-mercury Accuracy** frames from the original 
 | [Offline rehearsal](docs/rehearsal.md) | Run `python3 tools/bench.py` after setup for both games, local screenshot reports and simulated transfer failures. |
 | Hardware | MiSTer transfer tests use [simulated storage](docs/mister-mock.md#process-restart-exercise) and exercise recovery after worker crashes. Physical deployment, cartridge boot and save persistence remain unverified. |
 
-**Framework experiment** · [Orbit Drop physics in C](experiments/orbit-c/loop.md) matched the assembly version’s video over 1,098 steps in each emulator. The guarded build used 69 more bytes and produced different audio samples. [Stack](experiments/orbit-c/stack.md) and [draw timing](experiments/orbit-c/vblank.md) probes now cover both versions. [Assembly remains the default](docs/decisions/0005-c-movement.md). The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
+**Framework experiment** · [Orbit Drop physics in C](experiments/orbit-c/loop.md) matched the assembly version’s video over 1,098 steps in each emulator. The guarded build used 69 more bytes and produced different audio samples. [Stack](experiments/orbit-c/stack.md) and [draw timing](experiments/orbit-c/vblank.md) probes now cover both versions. A [sound timing experiment](experiments/orbit-c/audio.md) made assembly and C audio match exactly within each emulator, at the cost of an extra update of latency plus timer service. [Assembly remains the default](docs/decisions/0005-c-movement.md). The longer-term goal is to take the exact ROM tested in emulation to compatible hardware.
 
 ## Play your first game
 

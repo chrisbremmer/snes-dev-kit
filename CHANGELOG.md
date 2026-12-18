@@ -2,6 +2,8 @@
 
 ## 2026-12-17 · Unreleased
 
+- Compared 14 Orbit Drop sound builds and checked the timed pair for identical audio within each emulator. Added pitch checks and local WAV recordings.
+
 - Measured Orbit Drop stack writes and post-draw scanlines on both emulator cores. Recorded the timing probe’s effect on audio.
 
 - Added a hardware arrival evidence sheet, contributor review steps and security guidance.

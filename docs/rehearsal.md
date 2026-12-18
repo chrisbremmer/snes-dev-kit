@@ -12,6 +12,14 @@ This creates a fresh ignored `build/bench-*/` with separate Reef Run and Orbit D
 
 [Reef Run](../examples/reef-route.json) checks movement, pause, a frozen win and reset. [Orbit Drop](../examples/orbit-route.json) includes a miss, retry, pause and three catches. Both scripts check their exact victory PNG against the reviewed [gallery](screenshots/README.md). The [full review](../tools/review.py) separately checks coordinates, audio output and game-specific results. The more general starter test stays short so it can survive artwork edits.
 
+## Check the same pair later
+
+Keep the returned `token` privately. Run `python3 tools/bench.py --check TOKEN` from the trusted kit with that value. It selects only the original ignored bench directory by name and SHA-256. No game code, emulator, subprocess, network service or simulated write runs during this check. It returns the exact local `artifact` paths and reports for both games. The token already binds the choice of cores.
+
+The check verifies project IDs and current source and script matches, ROMs, independent replay traces and captures, HTML, and all four simulated transfer receipts for each game. It requires a nonzero audio peak in every run and identical bsnes audio summaries across the initial test and independent replay. The secondary core can produce different PCM. Audio summaries are retained in hashed traces. Rechecking cannot regenerate or listen to past audio.
+
+A changed project, replaced selection or missing evidence requires investigation. A fresh rehearsal creates a different pair. Keep the original record. This local checksum detects drift under trusted parents. It cannot authenticate a substituted token or freeze concurrent edits, grant permission, or identify hardware. Earlier rehearsals without a token remain viewable.
+
 ## Use your own project
 
 ```sh

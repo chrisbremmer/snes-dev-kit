@@ -6,6 +6,10 @@
 
 The dual-core review passed 177 Python tests, the simulated controller suite, linked asset checks, both starter runs, Pad Check, Save Counter, MCP inspection and simulated transfers. The [clean source rehearsal](docs/source-check.md) passed 156 tests and skipped 21 requiring native dependencies. The [arrival sheet](docs/arrival.md) keeps future target approval, read-back, boot and gameplay evidence separate. No board, card or controller was accessed.
 
+## Retained bench pair
+
+[Bench rechecks](docs/rehearsal.md#check-the-same-pair-later) bind both games to a single private token. The reference routes now require non-silent PCM and repeatable bsnes audio. Rechecks reject changed sources, scripts, traces, captures, reports and ROMs. Rebuild the local host with `tools/setup.sh` to reject missing video callbacks and audio overflows. The simulator also blocks a second transfer after journal rollback while the slot retains the first write count.
+
 ## Audio timing trial
 
 All 14 [Orbit Drop variants](experiments/orbit-c/audio.md) preserved video and 40 checkpoints across 1,098 steps in each emulator. Only the combination of next-update dispatch and timer sampling gave matching assembly and hybrid PCM on both cores among the scheduling strategies tested. Six melody and ten gameplay cues passed pitch checks on both channels. Local WAVs and trace evidence stay under the trial directory. [Decision 0015](docs/decisions/0015-orbit-timing.md) keeps the starter driver unchanged because of the added delay and potential for competing commands to collapse.

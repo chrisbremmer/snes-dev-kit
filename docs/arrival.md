@@ -4,7 +4,7 @@ The [planned platform](multi-console.md) is MiSTER Pi. This is a record template
 
 ## Before arrival
 
-Run `python3 tools/bench.py` after setup. Keep the two local project paths and reports. To recover the exact build path for one project, run `python3 tools/sdk.py status PROJECT` and check `last_tested.artifact`, `last_tested.sha256`, the project ID, and source and script match flags. Missing evidence or an unexpected identity needs investigation before proceeding. The [reports](rehearsal.md) are reference material. They have no hardware controls.
+Run `python3 tools/bench.py` after setup. Keep the returned token privately alongside the two local project paths and reports. Before considering a physical operation, run `python3 tools/bench.py --check TOKEN` using that exact token. Stop if either game fails. This checks the retained evidence without rebuilding or touching a target. To recover the exact build path for one project, run `python3 tools/sdk.py status PROJECT` and check `last_tested.artifact`, `last_tested.sha256`, the project ID, and source and script match flags. Missing evidence or an unexpected identity needs investigation before proceeding. The [reports](rehearsal.md) are reference material. They have no hardware controls.
 
 | Reference | SHA-256 of the 32,768-byte ROM | Expected visible result |
 |---|---|---|

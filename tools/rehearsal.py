@@ -28,6 +28,10 @@ def run_core(core, rom, script, reference):
             reason = failed.get("error", reason) + " " + failed.get("evidence", "")
         raise ValueError(f"{core} replay failed. {reason}")
     result = json.loads(child.stdout)
+    return validate_run(core, rom, script, reference, result)
+
+
+def validate_run(core, rom, script, reference, result):
     evidence = Path(result["evidence"])
     digest = replay.sha(rom)
     if (result["ok"] is not True or result["rom_sha256"] != digest

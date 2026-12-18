@@ -9,12 +9,12 @@ import sys
 from tempfile import mkdtemp
 
 if __package__:
-    from . import rehearsal, restart_mock, sdk
+    from . import readiness, rehearsal, restart_mock, sdk
     from .compare_c import REFERENCE as ORBIT
     from .mister_mock import BASELINE as REEF, Review, Receipt
     from .replay import sha
 else:
-    import rehearsal, restart_mock, sdk
+    import readiness, rehearsal, restart_mock, sdk
     from compare_c import REFERENCE as ORBIT
     from mister_mock import BASELINE as REEF, Review, Receipt
     from replay import sha
@@ -64,7 +64,19 @@ def local_run(parent, name):
     return path
 
 
-def inspect_game(project, name, record, both):
+def bind_runtime(trace, core, binaries):
+    """Require one host and one binary per pinned core across the entire pair."""
+    hashes = trace["binary_sha256"]
+    if (trace["core"] != core or trace["core_revision"] != readiness.PINS[core]
+            or set(hashes) != {"core.dylib", Path(readiness.cores[core]).name}):
+        raise ValueError("Unexpected replay runtime")
+    for name, digest in hashes.items():
+        if (not re.fullmatch("[0-9a-f]{64}", digest)
+                or binaries.setdefault(name, digest) != digest):
+            raise ValueError("Inconsistent replay binary")
+
+
+def inspect_game(project, name, record, both, binaries):
     digest = GAMES[name]
     root = KIT / "artifacts" / digest
     folder = local_run(root / "rehearsals", record["run"])
@@ -92,6 +104,7 @@ def inspect_game(project, name, record, both):
     if sha(selected) != last["trace_sha256"] or sha(route) != last["script_sha256"]:
         raise ValueError("Changed selection or reference script")
     reference = json.loads(selected)
+    bind_runtime(reference, "bsnes", binaries)
     runs = [r["run"] for r in report["runs"]] + [report["selected_run"]]
     if len(set(runs)) != len(runs):
         raise ValueError("Reused replay evidence")
@@ -104,7 +117,9 @@ def inspect_game(project, name, record, both):
         data = read_file(evidence / "trace.json", 1024*1024)
         if actual != run or sha(data) != run["trace_sha256"]:
             raise ValueError("Changed replay")
-        audio[core] = sound(json.loads(data))
+        trace = json.loads(data)
+        bind_runtime(trace, core, binaries)
+        audio[core] = sound(trace)
     if sound(reference) != audio["bsnes"]:
         raise ValueError("Primary replay sound changed")
     return dict(project=str(project), project_id=report["project_id"], artifact=last["artifact"],
@@ -127,7 +142,8 @@ def recheck(token):
     if (type(record["schema"]) is not int or record["schema"] != 1
             or type(record["both"]) is not bool or set(record["games"]) != set(GAMES)):
         raise ValueError("Unexpected bench record")
-    games = {key: inspect_game(root / key, key, record["games"][key], record["both"])
+    binaries = {}
+    games = {key: inspect_game(root / key, key, record["games"][key], record["both"], binaries)
              for key in GAMES}
     return dict(simulation=True, hardware="untested", token=token, games=games)
 

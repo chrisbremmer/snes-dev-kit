@@ -16,6 +16,22 @@ class BenchTests(unittest.TestCase):
                     bench.recheck(name + '.' + 'a'*64)
             read.assert_not_called()
 
+    def test_pinned_runtime_across_both_games(self):
+        def trace(core):
+            return dict(core=core, core_revision=bench.readiness.PINS[core],
+                        binary_sha256={'core.dylib': 'a'*64, Path(cores[core]).name: 'b'*64})
+
+        binaries = {}
+        for core in ('bsnes', 'snes9x'):
+            bench.bind_runtime(trace(core), core, binaries)
+            with self.assertRaises(ValueError):
+                bench.bind_runtime(dict(trace(core), core_revision='0'*40), core, binaries)
+            for filename in trace(core)['binary_sha256']:
+                changed = trace(core)
+                changed['binary_sha256'][filename] = 'c'*64
+                with self.assertRaises(ValueError):
+                    bench.bind_runtime(changed, core, binaries)
+
     def test_reference_requires_signal(self):
         for audio in (None, dict(peak=0), dict(peak=True), dict(peak=1, rate=0)):
             with self.assertRaises(ValueError):
